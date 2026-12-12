@@ -1,21 +1,20 @@
 # Double-O Edge
 
-A live companion panel for Star Citizen. It shows on a second monitor, a tablet, or a Corsair Xeneon Edge screen: vitals, mode and seat, server info, buttons that press your own keybinds, a reputation estimate and a party panel.
+A live Star Citizen cockpit panel made for the **Corsair Xeneon Edge** touch screen: vitals, mode and seat, server info, buttons that press your own keybinds, a reputation estimate and a party panel. The iCUE widget for the Edge is included. It also runs in a web browser or on a tablet.
+
+## Install (about 10 minutes)
+
+1. Click the green **Code** button above, then **Download ZIP** (or use https://github.com/auston007/00EDGE/archive/refs/heads/main.zip).
+2. Extract the ZIP somewhere permanent, such as Documents. Open the **Double-O Edge** folder inside it.
+3. Read **HOW-TO.txt** in that folder. Step 1 installs Python and starts the helper once, and then you restart your PC.
+
+You need Windows 10 or 11, Star Citizen (LIVE) and Python 3.12 or newer.
 
 ## Three ways to use it
 
-- **In a web browser (the easy one).** After setup, double-click **Double-O Edge (browser).url**, or open http://127.0.0.1:8777/ in any browser. Put that tab on a second monitor or a small screen next to the game. This is the default and needs nothing else.
+- **On the Xeneon Edge (the main way).** Double-click **double-o-edge.icuewidget** to import it into iCUE and add it to your Edge. Then type your pairing code into the widget's settings in iCUE. The code is in `app\pair.txt` in the folder, and the helper makes it the first time it runs. The widget is only a window. The panel itself is served by the helper, so updates show up on the Edge by themselves.
+- **In a web browser.** Double-click **Double-O Edge (browser).url**, or open http://127.0.0.1:8777/. No pairing code is needed. Handy on a second monitor if you have no Edge.
 - **On a tablet, phone or another computer.** On the game PC, double-click **Enable tablet access.vbs**. It shows an address and a pairing code. Open that address in the other device's browser and type the code once. If Windows asks about the firewall, tick Private networks and Allow. It works on your home network only, and anyone on your Wi-Fi who learns the code can press your keys, so only use it at home. Double-click **Disable tablet access.vbs** to turn it off.
-- **On a Corsair Xeneon Edge screen.** The panel is an ordinary web page, so it should also work in a browser window on any extra screen, including an Xeneon Edge. A dedicated iCUE widget is not part of this download.
-
-## Install (about 5 minutes)
-
-1. Click the green **Code** button above, then **Download ZIP**. Or use this link: https://github.com/auston007/00EDGE/archive/refs/heads/main.zip
-2. Extract the ZIP anywhere (for example your Documents folder).
-3. Open the extracted folder, then the **Double-O Edge** folder inside it.
-4. Open **README.txt** and **HOW-TO.txt** there. They walk you through the one-time setup (Python, then turning on the game's data feed) and daily use.
-
-You need Windows 10 or 11, Star Citizen (LIVE) and Python 3.12 or newer.
 
 ## Updates
 

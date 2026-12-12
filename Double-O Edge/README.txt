@@ -1,6 +1,7 @@
 DOUBLE-O EDGE  (version in version.txt)
-A live companion panel for Star Citizen, shown in a browser tab on a second monitor, a tablet, or a
-Corsair Xeneon Edge screen.
+A live companion panel for Star Citizen. It is made for the Corsair Xeneon Edge screen (an iCUE
+widget is included: double-click double-o-edge.icuewidget). It also runs in a browser tab on a
+second monitor, or on a tablet.
 
 WHAT IT SHOWS AND DOES
 - Health, food, water and oxygen.
@@ -27,6 +28,8 @@ WHAT IT DOES NOT DO
 FILES
 README.txt           this file
 HOW-TO.txt           step by step: install, daily use, tablet, reputation, fixing problems
+double-o-edge.icuewidget   the Xeneon Edge widget. Double-click it to import it into iCUE, then type
+                     your pairing code (in app\pair.txt) into its settings. HOW-TO.txt step 2.
 Double-O Edge.vbs    the one launcher. Double-click to start it, or to restart it.
 Double-O Edge (browser).url   opens the panel in your browser
 Enable tablet access.vbs / Disable tablet access.vbs

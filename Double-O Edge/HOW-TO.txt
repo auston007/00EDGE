@@ -10,11 +10,23 @@ DOUBLE-O EDGE: HOW TO
       shows WAITING forever.
    e. After that it starts by itself whenever you sign in to Windows.
 
-2. OPEN THE PANEL
+2. PUT IT ON YOUR XENEON EDGE (the main way to use it)
+   a. Double-click "double-o-edge.icuewidget". iCUE opens and imports it. Add it to your
+      Xeneon Edge screen.
+   b. Open the widget's settings in iCUE and type in the pairing code. The code is in the
+      file app\pair.txt (it is made on your PC the first time the helper starts, so do step 1
+      first). Open that file in Notepad and copy the code.
+   c. Start the game. The widget says WAITING until you are loaded into a server.
+   The widget is only a window. The panel itself is served by the helper, so when a patch
+   updates the panel, the Edge picks it up within seconds with no re-import.
+
+   No Xeneon Edge? Use it in a browser or on a tablet instead (below).
+
+2b. IN A BROWSER
    Double-click "Double-O Edge (browser).url", or open http://127.0.0.1:8777/ in any browser.
-   Double-click the empty background for full screen (or tap the small square at the bottom left
-   on a touch screen). It is built wide, so a normal window shows black bars. A second monitor works best.
-   The panel says WAITING until you are loaded into a server in game.
+   No pairing code needed. Double-click the empty background for full screen (or tap the small
+   square at the bottom left on a touch screen). It is built wide, so a normal window shows black
+   bars. A second monitor works best.
 
 3. USING IT
    - The big buttons press your own keybinds. If a button does nothing, that action has no
