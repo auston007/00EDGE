@@ -10,7 +10,7 @@ import hashlib, io, json, pathlib, shutil, time, urllib.request, zipfile
 ROOT = pathlib.Path(__file__).resolve().parent
 TOP = ROOT.parent
 URL_FILE = TOP / "update-url.txt"
-KEEP = {"pair.txt", "rep_set.json", "rep_start.json", "game-folder.txt", "lan-on.txt", "open-browser.txt", "update-url.txt"}
+KEEP = {"pair.txt", "rep_set.json", "rep_start.json", "game-folder.txt", "lan-on.txt", "open-browser.txt", "update-url.txt", "edge-data.js"}
 OK_TOP = {"version.txt", "README.txt", "HOW-TO.txt"}   # files at the top level a patch may replace (layout.json only when the release says so)
 
 
@@ -78,7 +78,7 @@ def apply(current=None):
             parts = parts[1:]   # patches may carry a top folder
             name = "/".join(parts)
         bad = name.startswith("/") or ".." in parts or ":" in name or parts[-1] in KEEP or parts[0] == ".tmp" or ".tmp" in parts
-        allowed = parts[0] == "app" or name in OK_TOP or (name == "layout.json" and info.get("layout"))
+        allowed = parts[0] in ("app", "Shopping List") or name in OK_TOP or (name == "layout.json" and info.get("layout"))
         if bad or not allowed:
             continue
         files[name] = z.read(member)

@@ -1,7 +1,7 @@
 {
-  "version": "1.4.2",
-  "notes": "The panel header now shows which version you are on, for example v1.4.2.",
-  "zip": "Double-O-Edge-patch-1.4.2.zip",
-  "sha256": "3709799ee402147bc7c40cad4ff6f54a090eb9e9ff66e2f13c4b3f4de787c057",
+  "version": "1.5.0",
+  "notes": "New: the Shopping List planner is included in the download, and the LISTS button shows your fleet and lists from it.",
+  "zip": "Double-O-Edge-patch-1.5.0.zip",
+  "sha256": "14d3d97c7e2d21f58cb519b0070d71ed57d5b369ba563d5df00d9e01d50093ca",
   "layout": false
 }

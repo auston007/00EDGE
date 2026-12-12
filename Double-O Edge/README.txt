@@ -33,6 +33,7 @@ double-o-edge.icuewidget   the Xeneon Edge widget. Double-click it to import it 
 Double-O Edge.vbs    the one launcher. Double-click to start it, or to restart it.
 Double-O Edge (browser).url   opens the panel in your browser
 Enable tablet access.vbs / Disable tablet access.vbs
+Shopping List\       the fleet and shopping-list planner (the LISTS button on the panel shows it). HOW-TO.txt 5b.
 layout.json          the buttons (edit in Notepad; the panel updates by itself)
 rep_start.json       the wipe date used by the reputation estimate
 version.txt          the version number (also shown on the browser page and the REP tab)

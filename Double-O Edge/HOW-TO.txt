@@ -57,6 +57,19 @@ DOUBLE-O EDGE: HOW TO
    contracts it found, whether the data loaded). Send that line, with the version number, if you
    ask for help.
 
+5b. SHOPPING LIST AND FLEET (the LISTS button)
+   The "Shopping List" folder holds a planner for your ships, parts and shopping lists. It is
+   one web page that runs in your browser and keeps its data in that browser.
+   a. Open "Shopping List\star-citizen-shopping-list.html" in Chrome or Edge.
+   b. In the app open Hub and choose "Turn on live Edge sync". When the save box opens, go into
+      the "Shopping List" folder and save the file as edge-data.js (keep that name). Leave the
+      page open in a browser tab and it updates the file a moment after every change. Or use
+      "Export for Edge" for a one-time save.
+   c. Tap LISTS on the panel. It shows your fleet and the things you still need to get.
+      Tap BACK to return.
+   The Shopping List is updated through the same UPDATE NOW box as the panel. Updating never
+   touches your lists or your edge-data.js.
+
 5. USE IT ON A TABLET, PHONE OR ANOTHER COMPUTER (same home network)
    a. On the game PC double-click "Enable tablet access.vbs". It restarts the helper and shows an
       address like http://192.168.1.20:8777/ and a pairing code. If Windows asks about the

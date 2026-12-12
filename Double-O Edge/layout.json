@@ -15,6 +15,11 @@
       "action": "default/toggle_contact"
     },
     {
+      "label": "Lists",
+      "key": "f4",
+      "view": "lists"
+    },
+    {
       "label": "Exit seat",
       "key": "y",
       "action": "default/pl_exit"
