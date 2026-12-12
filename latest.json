@@ -1,7 +1,7 @@
 {
-  "version": "1.5.1",
-  "notes": "The Shopping List is now Quartermaster (new name and version). The LISTS button shows its fleet and lists.",
-  "zip": "Double-O-Edge-patch-1.5.1.zip",
-  "sha256": "aa6f8533787566dea0a88bcd37de5b5c768e2e167dd14d49c711af73a935dd7e",
+  "version": "1.5.2",
+  "notes": "Internal tidy: the Lists screen looks for Quartermaster's edge-data.js in the Quartermaster folder.",
+  "zip": "Double-O-Edge-patch-1.5.2.zip",
+  "sha256": "b1d6fc5986f185a85c601b39a7561bd59b0ee50df0335481e6a149b620901ce7",
   "layout": false
 }

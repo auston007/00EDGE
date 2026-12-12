@@ -266,10 +266,11 @@ FLEET_FILE = ROOT.parent / "fleet-file.txt"   # optional: another place to read 
 
 
 def fleet_data():
-    """edge-data.js from Quartermaster (Hub > Edge sync), as JSON. Default: S:\\shiphelper_list\\edge-data.js."""
+    """edge-data.js from Quartermaster (Hub > Edge sync), as JSON. Looked for in the Quartermaster folder next to the launcher,
+    or at the path written in fleet-file.txt if that file exists."""
     try:
-        here = ROOT.parent / "Quartermaster" / "edge-data.js"   # where friends keep it; the original PC falls back to S:\\shiphelper_list
-        path = pathlib.Path(FLEET_FILE.read_text(encoding="utf-8-sig").strip()) if FLEET_FILE.exists() else here if here.exists() else pathlib.Path("S:/shiphelper_list/edge-data.js")
+        here = ROOT.parent / "Quartermaster" / "edge-data.js"
+        path = pathlib.Path(FLEET_FILE.read_text(encoding="utf-8-sig").strip()) if FLEET_FILE.exists() else here
         text = path.read_text(encoding="utf-8-sig")
         text = re.sub(r"^\s*window\.EDGE_DATA\s*=\s*", "", text)
         return {"data": json.loads(re.sub(r";\s*$", "", text))}

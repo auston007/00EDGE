@@ -10,7 +10,7 @@ import hashlib, io, json, pathlib, shutil, time, urllib.request, zipfile
 ROOT = pathlib.Path(__file__).resolve().parent
 TOP = ROOT.parent
 URL_FILE = TOP / "update-url.txt"
-KEEP = {"pair.txt", "rep_set.json", "rep_start.json", "game-folder.txt", "lan-on.txt", "open-browser.txt", "update-url.txt", "edge-data.js"}
+KEEP = {"pair.txt", "rep_set.json", "rep_start.json", "game-folder.txt", "lan-on.txt", "open-browser.txt", "update-url.txt", "edge-data.js", "fleet-file.txt"}
 OK_TOP = {"version.txt", "README.txt", "HOW-TO.txt"}   # files at the top level a patch may replace (layout.json only when the release says so)
 
 
