@@ -26,4 +26,4 @@ It never touches the game's memory and only sends single key presses that you ta
 
 ## Credits
 
-Created by **Auston007**. Reputation data comes from the public SCMDB project (github.com/KrovaxCode/SCMDB_DATA). The telemetry reader in `app/sctel` is from github.com/voidput/sc-telemetry (MIT licence).
+Created by **Auston007**. Version updates and code optimization are done with the help of Claude. Reputation data comes from the public SCMDB project (github.com/KrovaxCode/SCMDB_DATA). The telemetry reader in `app/sctel` is from github.com/voidput/sc-telemetry (MIT licence).
