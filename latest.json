@@ -1,7 +1,7 @@
 {
-  "version": "1.4.1",
-  "notes": "Test of the update system. Nothing changes for you.",
-  "zip": "Double-O-Edge-patch-1.4.1.zip",
-  "sha256": "e00662d513ffca11ab9ced09d18c5dc836fc281e84c47ca45f71bd903ec628d0",
+  "version": "1.4.2",
+  "notes": "The panel header now shows which version you are on, for example v1.4.2.",
+  "zip": "Double-O-Edge-patch-1.4.2.zip",
+  "sha256": "3709799ee402147bc7c40cad4ff6f54a090eb9e9ff66e2f13c4b3f4de787c057",
   "layout": false
 }
