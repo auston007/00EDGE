@@ -1,5 +1,7 @@
 # Double-O Edge
 
+**Created by Auston007.** The idea, the design, the testing and the direction are all his. Built with the help of Claude, an AI assistant made by Anthropic.
+
 A live Star Citizen cockpit panel made for the **Corsair Xeneon Edge** touch screen: vitals, mode and seat, server info, buttons that press your own keybinds, a reputation estimate and a party panel. The iCUE widget for the Edge is included. It also runs in a web browser or on a tablet.
 
 ## Install (about 10 minutes)
@@ -21,3 +23,7 @@ You need Windows 10 or 11, Star Citizen (LIVE) and Python 3.12 or newer.
 When a new version is ready, a green box appears at the top of the panel with what changed. Tap **UPDATE NOW** to install it. Nothing installs by itself, and your settings and reputation numbers are never touched.
 
 It never touches the game's memory and only sends single key presses that you tap. CIG has not published a policy on the telemetry feed, so use it at your own risk.
+
+## Credits
+
+Created by **Auston007**. Reputation data comes from the public SCMDB project (github.com/KrovaxCode/SCMDB_DATA). The telemetry reader in `app/sctel` is from github.com/voidput/sc-telemetry (MIT licence).
