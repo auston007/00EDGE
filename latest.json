@@ -1,7 +1,7 @@
 {
-  "version": "1.4.0",
-  "notes": "First update channel. Nothing to install yet.",
-  "zip": "Double-O-Edge-patch-1.4.0.zip",
-  "sha256": "c05f30103323ca80232c7cf2cd809ccf096ff9c024a9ff6f90d52fa723c15d2f",
+  "version": "1.4.1",
+  "notes": "Test of the update system. Nothing changes for you.",
+  "zip": "Double-O-Edge-patch-1.4.1.zip",
+  "sha256": "e00662d513ffca11ab9ced09d18c5dc836fc281e84c47ca45f71bd903ec628d0",
   "layout": false
 }
