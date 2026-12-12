@@ -40,7 +40,6 @@ app\                 the program. Nothing in here needs editing.
 
 CREDITS AND LICENCES
 Double-O Edge was created by Auston007: the idea, the design, the testing and the direction.
-It was built with the help of Claude (an AI assistant made by Anthropic).
 app\sctel is from github.com/voidput/sc-telemetry (MIT licence). Reputation numbers come from the
 public SCMDB data (github.com/KrovaxCode/SCMDB_DATA).
 

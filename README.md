@@ -1,6 +1,6 @@
 # Double-O Edge
 
-**Created by Auston007.** The idea, the design, the testing and the direction are all his. Built with the help of Claude, an AI assistant made by Anthropic.
+**Created by Auston007.** The idea, the design, the testing and the direction are all his.
 
 A live Star Citizen cockpit panel made for the **Corsair Xeneon Edge** touch screen: vitals, mode and seat, server info, buttons that press your own keybinds, a reputation estimate and a party panel. The iCUE widget for the Edge is included. It also runs in a web browser or on a tablet.
 
