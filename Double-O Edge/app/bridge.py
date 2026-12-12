@@ -331,12 +331,12 @@ class Handler(BaseHTTPRequestHandler):
         return self.send_page(LOGIN_PAGE.replace("<!--msg-->", msg))
 
     def paired(self):  # (also needs the matching code)
-        given = self.headers.get("X-Redline-Key", "")
+        given = self.headers.get("X-00Edge-Key", "") or self.headers.get("X-Redline-Key", "")   # old name kept so widgets imported before the rename still pair
         return self.local() and hmac.compare_digest(given.encode(), self.server.code.encode())
 
     def cors(self):
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Headers", "X-Redline-Key, Content-Type")
+        self.send_header("Access-Control-Allow-Headers", "X-00Edge-Key, X-Redline-Key, Content-Type")
         self.send_header("Access-Control-Allow-Methods", "GET, POST")
         self.send_header("Access-Control-Allow-Private-Network", "true")
         self.send_header("Access-Control-Max-Age", "600")   # let the browser remember the preflight

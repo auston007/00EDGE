@@ -1,7 +1,7 @@
 {
-  "version": "1.5.2",
-  "notes": "Internal tidy: the Lists screen looks for Quartermaster's edge-data.js in the Quartermaster folder.",
-  "zip": "Double-O-Edge-patch-1.5.2.zip",
-  "sha256": "b1d6fc5986f185a85c601b39a7561bd59b0ee50df0335481e6a149b620901ce7",
-  "layout": false
+  "version": "1.5.3",
+  "notes": "New SHIP screen: flight numbers, power on/off, warning lights, lights and doors. The LISTS button is now QUARTERMASTER (view only).",
+  "zip": "Double-O-Edge-patch-1.5.3.zip",
+  "sha256": "81376c84db1f4046fae01bd46eac9cc4588094f1aaebb2f80e02e90447f04b1b",
+  "layout": true
 }

@@ -57,7 +57,7 @@ DOUBLE-O EDGE: HOW TO
    contracts it found, whether the data loaded). Send that line, with the version number, if you
    ask for help.
 
-5b. QUARTERMASTER (fleet and shopping lists, the LISTS button)
+5b. QUARTERMASTER (fleet and shopping lists, the QUARTERMASTER button)
    The "Quartermaster" folder holds a planner for your ships, parts and shopping lists. It is
    one web page that runs in your browser and keeps its data in that browser.
    a. Open "Quartermaster\quartermaster.html" in Chrome or Edge.
@@ -65,7 +65,7 @@ DOUBLE-O EDGE: HOW TO
       the "Quartermaster" folder and save the file as edge-data.js (keep that name). Leave the
       page open in a browser tab and it updates the file a moment after every change. Or use
       "Export for Edge once" for a one-time save.
-   c. Tap LISTS on the panel. It shows your fleet and the things you still need to get.
+   c. Tap QUARTERMASTER on the panel. It shows your fleet and the things you still need to get.
       Tap BACK to return.
    Quartermaster is updated through the same UPDATE NOW box as the panel. Updating never
    touches your lists or your edge-data.js.

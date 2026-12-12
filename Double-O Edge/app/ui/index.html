@@ -21,7 +21,12 @@ button:active,button.hit{background:#ff3b45;border-color:#ff3b45}button.on{borde
 .listsbox{display:flex;flex-direction:column;min-height:0}.listsbody{flex:1;display:grid;grid-template-columns:1.2fr 1fr;gap:.8vw;min-height:0}
 .lcol{overflow:auto;min-height:0}.lcol h2{margin:.2vw 0}.lship{border:1px solid #343945;border-radius:.5vw;padding:.5vw;margin:.3vw 0;background:#14171d}.lship.child{margin-left:1.2vw;border-left:.25vw solid #ffb020}
 .lship b{font-size:1.4vw;display:block}.lship small,.litem small{color:#9aa1ad;font-size:1vw}.chip{display:inline-block;font-size:1vw;padding:.1vw .6vw;margin:.2vw .3vw 0 0;border:1px solid #343945;border-radius:2vw;background:#1d2027}.chip.mod{border-color:#ff6a72;color:#ff6a72}.chip small{margin-right:.3vw}
+.lnote{margin:.2vw 0;font-size:1vw;color:#ffb54a}
 .ltabs{display:flex;flex-wrap:wrap;gap:.4vw;margin:.3vw 0}.ltabs button{min-height:2.6vw;font-size:1vw;padding:0 .8vw}.litem{display:flex;gap:.6vw;font-size:1.3vw;padding:.3vw 0;border-bottom:1px solid #232830}.litem small{margin-left:auto;align-self:center}
+.pill{display:flex;align-items:center;justify-content:center;border:1px solid #343945;border-radius:.4vw;background:#1d2027;color:#6c7380;font-size:.9vw;line-height:1.15;min-height:2.4vw;text-align:center;padding:0 .2vw;overflow:hidden;white-space:pre-line}.pill.two{min-height:3vw}
+.pill.on{border-color:#37c978;background:#16291f;color:#7ff0ae}.pill.minor{border-color:#e0a82e;background:#2b2412;color:#ffd166}.pill.major{border-color:#ff3b45;background:#2d1517;color:#ff8a90}
+.pill.flash{animation:blink 1s steps(2,start) infinite}@keyframes blink{50%{opacity:.35}}
+.pgrid{display:grid;gap:.4vw}.shipdl dd{font-size:1.35vw;font-weight:600}.shipdl{font-size:1vw;gap:.35vw .8vw;align-content:start}.shipbox{overflow:hidden}.shipbox h3{font-size:.85vw;color:#9aa1ad;margin:.5vw 0 .3vw;font-weight:600;letter-spacing:.06em}
 .listback{min-height:4vw;font-size:1.4vw;margin-top:.6vw}
 #fixed{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:.5vw;min-height:0}
 #panel{flex:1;min-height:0}
@@ -30,7 +35,7 @@ button:active,button.hit{background:#ff3b45;border-color:#ff3b45}button.on{borde
 .grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:.5vw;min-height:0}
 #groups.one .grid{grid-template-columns:repeat(4,1fr)}
 dl{display:grid;grid-template-columns:auto 1fr;gap:.3vw .8vw;font-size:1.05vw}dt{color:#9aa1ad}dd{text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#modes{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:.4vw;min-height:0}
+#modes button{font-size:.95vw;padding:0 .1vw}#modes{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:.4vw;min-height:0}
 .plist{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:.5vw;font-size:1.05vw}.plist p{color:#9aa1ad}.pm{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 .7vw;align-items:center}.pm .dot{grid-row:1/3;width:.9vw;height:.9vw;border-radius:50%;background:#555}.pm.tracked .dot{background:#37c978}.pm.mission .dot{background:#ffb347}.pm b{font-size:1.25vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pm span{color:#9aa1ad;font-size:.9vw}.pe{display:flex;flex-direction:column}.pe small{color:#9aa1ad;font-size:.8vw}
 .repbox h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.box.repbox{position:relative;min-height:0;padding-right:5.2vw}.repnav{position:absolute;top:.6vw;bottom:.6vw;right:.6vw;width:3.8vw;display:flex;flex-direction:column;gap:.5vw}.repnav button{flex:1}.reppick{display:flex;flex-direction:column;gap:.8vw;min-height:0}.reppick p{margin:0;font-size:1.3vw}.picks{display:flex;gap:1vw;margin-top:auto}.picks button{flex:1;min-height:5vw}
 .rep{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;grid-auto-rows:max-content;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:.35vw 1.4vw;font-size:1vw}.rep div div:first-child{display:flex;justify-content:space-between;gap:.5vw;white-space:nowrap}.rep .bar{height:.45vw}.rep b{min-width:0;overflow:hidden;text-overflow:ellipsis}.rep span{flex:none}.rep small{color:#9aa1ad;font-size:.8vw}
@@ -74,7 +79,7 @@ function detect(f){
 async function press(btn,def){
   btn.classList.add("hit");
   try{
-    const r=await fetch(BRIDGE+"/press",{method:"POST",headers:{"X-Redline-Key":code(),"Content-Type":"application/json"},body:JSON.stringify({id:def.id||def.label+"|"+def.key})});
+    const r=await fetch(BRIDGE+"/press",{method:"POST",headers:{"X-00Edge-Key":code(),"Content-Type":"application/json"},body:JSON.stringify({id:def.id||def.label+"|"+def.key})});
     const j=await r.json();if(!j.ok){note=j.note||j.error;noteUntil=Date.now()+4000}
   }catch(e){note="Bridge not running";noteUntil=Date.now()+4000}
   setTimeout(()=>btn.classList.remove("hit"),150);
@@ -94,7 +99,7 @@ const key=def=>{const b=el("button",def.label);if(def.wide)b.style.gridColumn="1
 
 let reading=null,folderOpen=false;   // faction row being read from mobiGlas
 async function repCall(path,body){
-  try{return await(await fetch(BRIDGE+path,{method:"POST",headers:{"X-Redline-Key":code(),"Content-Type":"application/json"},body:JSON.stringify(body)})).json()}
+  try{return await(await fetch(BRIDGE+path,{method:"POST",headers:{"X-00Edge-Key":code(),"Content-Type":"application/json"},body:JSON.stringify(body)})).json()}
   catch(e){return{error:"Bridge not running"}}
 }
 function repPanel(){
@@ -121,7 +126,7 @@ async function manualPanel(){
   const again=()=>{$("groups").replaceChildren();manualPanel()};
   if(!m.tracks){
     box.append(el("h2","Set your rank by hand · loading…"));
-    try{const r=await fetch(BRIDGE+"/rep/catalog",{headers:{"X-Redline-Key":code()}});m.tracks=(await r.json()).tracks||[]}catch(e){m.tracks=[]}
+    try{const r=await fetch(BRIDGE+"/rep/catalog",{headers:{"X-00Edge-Key":code()}});m.tracks=(await r.json()).tracks||[]}catch(e){m.tracks=[]}
     if(reading!==m)return;
     box.replaceChildren();
   }
@@ -181,7 +186,7 @@ let fleet=null,fleetErr="",fleetSel=null,showDone=false,fleetAt=0;
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 async function loadFleet(){
   fleetAt=Date.now();
-  try{const j=await(await fetch(BRIDGE+"/fleet",{headers:{"X-Redline-Key":code()}})).json();
+  try{const j=await(await fetch(BRIDGE+"/fleet",{headers:{"X-00Edge-Key":code()}})).json();
     if(j.data){const changed=!fleet||j.data.exportedAt!==fleet.exportedAt;fleet=j.data;fleetErr="";if(changed)delete $("groups").dataset.lists}
     else if(fleetErr!==j.error){fleetErr=j.error||"";delete $("groups").dataset.lists}}
   catch(e){fleetErr="Bridge not running"}
@@ -211,6 +216,7 @@ function drawLists(){
     const ib=el("div");ib.innerHTML=its.length?its.map(i=>'<div class="litem"><span>'+(i.checked?"&#9745;":"&#9744;")+"</span><span>"+esc(i.text)+'</span><small>'+esc(i.category)+"</small></div>").join(""):"<p>Nothing left on this list.</p>";
     tl.append(tabs,ib);body.append(fl,tl);
     box.append(el("h2","Updated "+new Date(fleet.exportedAt).toLocaleTimeString()+(fleetErr?" · "+fleetErr:"")))}
+  const note=el("p","VIEW ONLY. To change anything, open the Quartermaster app.","lnote");box.append(note);
   box.append(body,back);g.className="one";g.replaceChildren(box);
 }
 function drawParty(){
@@ -228,19 +234,59 @@ function drawParty(){
   ev.append(...(p.events.length?p.events:[{text:"Nothing yet this session"}]).map(e=>{const d=el("div",null,"pe");d.append(el("small",ago(e.t)),el("span",e.text));return d}));
   feed.append(ev);$("groups").className="";$("groups").replaceChildren(who,feed);
 }
+
+// ---------- Ship systems screen: flight numbers, power, warning lights, lights and doors ----------
+const POWER=[["Powerplants","powerplants"],["Engines","engines"],["Weapons","weapons"],["Coolers","coolers"],["Life support","life_support"],["Gravity","gravity_generators"],["Sensors","sensors"],["Shield gens","shield_generators"],["Shield emit.","shield_emitters"]];
+const WARN=[["PWR","pwr"],["WPN","wpn"],["THR","thr"],["SHLD","shld"],["COOL","cool"],["QDRV","qdrv"],["RADR","radr"],["PROX","prox"],["HIT","hit"],["MISL","misl"]];
+let ship=null;
+const setT=(e,t)=>{if(e.textContent!==t)e.textContent=t},setC=(e,c)=>{if(e.className!==c)e.className=c};
+const num=(v,d)=>typeof v==="number"&&isFinite(v)?v.toFixed(d||0):null;
+const dist=v=>typeof v!=="number"?null:Math.abs(v)>=10000?(v/1000).toFixed(1)+" km":Math.round(v)+" m";
+function drawShip(f){
+  const g=$("groups");
+  if(!g.dataset.ship){
+    g.dataset.ship="1";ship={rows:{},power:{},warn:{}};
+    const dl=(box,list)=>{const d=el("dl",null,"shipdl");list.forEach(([k,id])=>{const dd=el("dd","—");ship.rows[id]=dd;d.append(el("dt",k),dd)});box.append(d)};
+    const fl=el("div",null,"box group shipbox"),pw=el("div",null,"box group shipbox"),ld=el("div",null,"box group shipbox");
+    pw.style.flex="1.6";fl.append(el("h2","Flight"));
+    dl(fl,[["Speed","speed"],["Altitude","alt"],["Radar alt","radar"],["Vertical","vs"],["Heading","hdg"],["G-force","g"],["Boost","boost"],["H2 fuel","h2"],["QT fuel","qt"],["Gear","gear"]]);
+    pw.append(el("h2","Power"));const pg=el("div",null,"pgrid");pg.style.gridTemplateColumns="repeat(3,minmax(0,1fr))";
+    POWER.forEach(([n,k])=>{const p=el("div",n,"pill two");ship.power[k]=[p,n];pg.append(p)});pw.append(pg,el("h3","WARNING LIGHTS"));
+    const wg=el("div",null,"pgrid");wg.style.gridTemplateColumns="repeat(5,minmax(0,1fr))";
+    WARN.forEach(([n,k])=>{const p=el("div",n,"pill");ship.warn[k]=p;wg.append(p)});pw.append(wg);
+    ld.append(el("h2","Lights and doors"));dl(ld,[["Lights","lights"],["Doors","doors"],["Locks","locks"],["VTOL","vtol"],["Transform","trans"]]);
+    g.className="";g.replaceChildren(fl,pw,ld);
+  }
+  const vs=(f&&f.vehicle&&f.vehicle.state)||null,fl=(vs&&vs.flight)||{},st=fl.state||{},ins=fl.instruments||{},pw=vs&&vs.power,an=vs&&vs.annunciators,dr=vs&&vs.doors,R=ship.rows;
+  const none=t=>vs?t:"—",depl=x=>x?tail(x).toLowerCase():null;
+  setT(R.speed,vs&&ins.speed!=null?Math.round(ins.speed)+" m/s":"—");
+  setT(R.alt,vs?dist(ins.altitude||0)||"—":"—");setT(R.radar,vs?dist(ins.radar_altitude||0)||"—":"—");
+  setT(R.vs,vs?(num(ins.vertical_speed_indicator||0,1)+" m/s"):"—");setT(R.hdg,vs?Math.round(ins.heading||0)+"°":"—");
+  setT(R.g,vs?(ins.g_meter?num(ins.g_meter.current||0,1)+" g":"—"):"—");
+  const b=ins.boost||{};setT(R.boost,vs?(b.engaged?"ENGAGED":"ready")+" · "+Math.round(100*(b.reserves||0))+"%"+(b.critical?" · LOW":""):"—");
+  setT(R.h2,vs?pct(ins.hydrogen_fuel||0):"—");setT(R.qt,vs?pct(ins.quantum_fuel||0):"—");
+  setT(R.gear,vs?(st.is_landed?"landed · ":"")+(depl(st.gear)||"—"):"—");
+  for(const[k,[p,n]]of Object.entries(ship.power)){const on=!!(pw&&pw[k]);setC(p,"pill two"+(on?" on":""));setT(p,n+(pw?(on?"\nON":"\nOFF"):""))}
+  for(const[k,p]of Object.entries(ship.warn)){const v=String((an&&an[k])||""),c=v.includes("MAJOR")?"major":v.includes("MINOR")?"minor":v.includes("NOMINAL")?"on":"";
+    setC(p,"pill"+(c?" "+c:"")+(v.includes("FLASHING")?" flash":""))}
+  setT(R.lights,vs?(vs.lights_enabled?"ON":"OFF"):"—");
+  setT(R.doors,dr?(String(dr.open_state||"").includes("OPENED")?"OPEN":String(dr.open_state||"").includes("CLOSED")?"closed":"—"):"—");
+  setT(R.locks,dr?(String(dr.lock_state||"").includes("UNLOCKED")?"unlocked":String(dr.lock_state||"").includes("LOCKED")?"LOCKED":"—"):"—");
+  setT(R.vtol,vs?(depl(st.vtol)||"n/a"):"—");setT(R.trans,vs?(depl(st.transformation)||"n/a"):"—");
+}
 function drawButtons(mode){
   if(mode!=="rep")reading=null;
   if(popup&&popMode!==(lockMode||"auto")+""&&(lockMode||"auto")!==popMode)popup=null;
   const L=data.layout,sig=mode+JSON.stringify(L)+(popup?popup.title:"");
-  if(sig===drawn)return;drawn=sig;stateBtns=[];countBtns=[];delete $("groups").dataset.rep;delete $("groups").dataset.lists;
+  if(sig===drawn)return;drawn=sig;stateBtns=[];countBtns=[];delete $("groups").dataset.rep;delete $("groups").dataset.lists;delete $("groups").dataset.party;delete $("groups").dataset.ship;
   $("fixed").replaceChildren(...L.fixed.map(key));
   const m=L.modes[mode],groups=m?m.groups:[];
   if(popup){const box=el("div",null,"box group"),grid=el("div",null,"grid"),close=el("button","◀ CLOSE");close.style.cssText="min-height:4vw;font-size:1.4vw;margin-top:.6vw";close.onclick=()=>{popup=null;drawn="";render()};
     grid.append(...popup.buttons.map(key));box.append(el("h2",popup.title),grid,close);$("groups").className="one";$("groups").replaceChildren(box);
-    $("modes").replaceChildren(...[null,...Object.keys(L.modes),"party","rep"].map(k=>{const b=el("button",k==="rep"?"REP":k==="party"?"PARTY":k?L.modes[k].title:"AUTO",lockMode===k?"on":"");b.onclick=()=>{popup=null;lockMode=k;drawn="";render()};return b}));return}
+    $("modes").replaceChildren(...[null,...Object.keys(L.modes),"ship","party","rep"].map(k=>{const b=el("button",k==="rep"?"REP":k==="party"?"PARTY":k==="ship"?"SHIP":k?L.modes[k].title:"AUTO",lockMode===k?"on":"");b.onclick=()=>{popup=null;lockMode=k;drawn="";render()};return b}));return}
   $("groups").className=groups.length===1?"one":"";
   $("groups").replaceChildren(...groups.map(g=>{const d=el("div",null,"box group"),grid=el("div",null,"grid");grid.append(...g.buttons.map(key));d.append(el("h2",g.title),grid);return d}));
-  $("modes").replaceChildren(...[null,...Object.keys(L.modes),"party","rep"].map(k=>{const b=el("button",k==="rep"?"REP":k==="party"?"PARTY":k?L.modes[k].title:"AUTO",lockMode===k?"on":"");b.onclick=()=>{lockMode=k;drawn="";render()};return b}));
+  $("modes").replaceChildren(...[null,...Object.keys(L.modes),"ship","party","rep"].map(k=>{const b=el("button",k==="rep"?"REP":k==="party"?"PARTY":k==="ship"?"SHIP":k?L.modes[k].title:"AUTO",lockMode===k?"on":"");b.onclick=()=>{lockMode=k;drawn="";render()};return b}));
 }
 const rows=(id,list)=>{const sig=JSON.stringify(list),e=$(id);if(e.dataset.s===sig)return;e.dataset.s=sig;   // only touch the page when something changed
   e.replaceChildren(...list.flatMap(([k,v])=>[el("dt",k),el("dd",v==null||v===""?"—":v)]))};
@@ -252,6 +298,7 @@ function render(){
   drawButtons(mode);paintState(f);paintCounts(f);
   if(mode==="party")drawParty();
   if(mode==="lists")drawLists();
+  if(mode==="ship")drawShip(f);
   if(mode==="rep"){if(reading){if(!$("groups").querySelector(".reppick"))reading.manual?manualPanel():repPanel()}else drawRep()}
   const vitals=[["Health","health"],["Food","hunger"],["Water","thirst"],["Oxygen","oxygen"]].map(([n,k])=>{
     const g=v[k],p=f&&g&&g.max?Math.max(0,Math.min(100,100*(Number(g.current)||0)/g.max)):null;return[n,p==null?null:Math.round(p)]});
@@ -261,7 +308,7 @@ function render(){
     t.append(el("span",n),el("b",p==null?"—":p+"%"));i.style.width=(p||0)+"%";bar.append(i);d.append(t,bar);return d}))}
   const vs=(f&&f.vehicle&&f.vehicle.state)||{},fl=vs.flight||{},st=fl.state||{},ins=fl.instruments||{};
   const m=data.layout.modes[mode];
-  let title=m?m.title:mode==="rep"?"REPUTATION":mode==="lists"?"QUARTERMASTER":mode==="party"?"PARTY (BETA)":mode;
+  let title=m?m.title:mode==="rep"?"REPUTATION":mode==="lists"?"QUARTERMASTER":mode==="ship"?"SHIP SYSTEMS":mode==="party"?"PARTY (BETA)":mode;
   if(mode==="pilot"&&!lockMode&&st.is_landed)title="PILOT SEAT · LANDED";
   $("mode").textContent=f||lockMode?title:"WAITING";
   $("sub").textContent=(lockMode?"LOCKED · ":"AUTO · ")+data.link+(data.version?" · v"+data.version:"");
@@ -297,7 +344,7 @@ async function poll(){
   let next=500;
   try{
     const ctl=new AbortController(),stop=setTimeout(()=>ctl.abort(),5000);
-    const r=await fetch(BRIDGE+"/state",{headers:{"X-Redline-Key":code()},signal:ctl.signal});
+    const r=await fetch(BRIDGE+"/state",{headers:{"X-00Edge-Key":code()},signal:ctl.signal});
     if(r.status===403){clearTimeout(stop);wait("PAIR ME","Type the pairing code from the PC window into this widget's settings");next=2000}
     else{const t=await r.text();clearTimeout(stop);
       if(t!==lastText||Date.now()-renderedAt>5000){lastText=t;renderedAt=Date.now();data=JSON.parse(t);render()}}

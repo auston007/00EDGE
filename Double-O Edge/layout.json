@@ -15,7 +15,7 @@
       "action": "default/toggle_contact"
     },
     {
-      "label": "Lists",
+      "label": "Quartermaster",
       "key": "f4",
       "view": "lists"
     },
