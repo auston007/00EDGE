@@ -266,15 +266,15 @@ FLEET_FILE = ROOT.parent / "fleet-file.txt"   # optional: another place to read 
 
 
 def fleet_data():
-    """edge-data.js from the Shopping List app (Hub > Export for Edge), as JSON. Default: S:\\shiphelper_list\\edge-data.js."""
+    """edge-data.js from Quartermaster (Hub > Edge sync), as JSON. Default: S:\\shiphelper_list\\edge-data.js."""
     try:
-        here = ROOT.parent / "Shopping List" / "edge-data.js"   # where friends keep it; the original PC falls back to S:\\shiphelper_list
+        here = ROOT.parent / "Quartermaster" / "edge-data.js"   # where friends keep it; the original PC falls back to S:\\shiphelper_list
         path = pathlib.Path(FLEET_FILE.read_text(encoding="utf-8-sig").strip()) if FLEET_FILE.exists() else here if here.exists() else pathlib.Path("S:/shiphelper_list/edge-data.js")
         text = path.read_text(encoding="utf-8-sig")
         text = re.sub(r"^\s*window\.EDGE_DATA\s*=\s*", "", text)
         return {"data": json.loads(re.sub(r";\s*$", "", text))}
     except FileNotFoundError:
-        return {"error": "Can't find edge-data.js. Open the Shopping List (the Shopping List folder), then Hub > Export for Edge, and save it as edge-data.js in that folder."}
+        return {"error": "Can't find edge-data.js. Open Quartermaster (in the Quartermaster folder), then Hub > Turn on live Edge sync, and save the file as edge-data.js in that folder."}
     except Exception as e:
         return {"error": "Can't read edge-data.js: %s" % e}
 
@@ -394,7 +394,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, {"tracks": rep.catalog()})
             except Exception as e:
                 return self.send(200, {"tracks": [], "error": str(e)})
-        if self.path == "/fleet":   # the Shopping List app's fleet and lists, for the Lists screen
+        if self.path == "/fleet":   # Quartermaster's fleet and lists, for the Lists screen
             if not self.paired():
                 return self.send(403, {"error": "forbidden"})
             return self.send(200, fleet_data())

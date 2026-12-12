@@ -261,7 +261,7 @@ function render(){
     t.append(el("span",n),el("b",p==null?"—":p+"%"));i.style.width=(p||0)+"%";bar.append(i);d.append(t,bar);return d}))}
   const vs=(f&&f.vehicle&&f.vehicle.state)||{},fl=vs.flight||{},st=fl.state||{},ins=fl.instruments||{};
   const m=data.layout.modes[mode];
-  let title=m?m.title:mode==="rep"?"REPUTATION":mode==="lists"?"FLEET & LISTS":mode==="party"?"PARTY (BETA)":mode;
+  let title=m?m.title:mode==="rep"?"REPUTATION":mode==="lists"?"QUARTERMASTER":mode==="party"?"PARTY (BETA)":mode;
   if(mode==="pilot"&&!lockMode&&st.is_landed)title="PILOT SEAT · LANDED";
   $("mode").textContent=f||lockMode?title:"WAITING";
   $("sub").textContent=(lockMode?"LOCKED · ":"AUTO · ")+data.link+(data.version?" · v"+data.version:"");

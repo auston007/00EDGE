@@ -1,7 +1,7 @@
 {
-  "version": "1.5.0",
-  "notes": "New: the Shopping List planner is included in the download, and the LISTS button shows your fleet and lists from it.",
-  "zip": "Double-O-Edge-patch-1.5.0.zip",
-  "sha256": "14d3d97c7e2d21f58cb519b0070d71ed57d5b369ba563d5df00d9e01d50093ca",
+  "version": "1.5.1",
+  "notes": "The Shopping List is now Quartermaster (new name and version). The LISTS button shows its fleet and lists.",
+  "zip": "Double-O-Edge-patch-1.5.1.zip",
+  "sha256": "aa6f8533787566dea0a88bcd37de5b5c768e2e167dd14d49c711af73a935dd7e",
   "layout": false
 }

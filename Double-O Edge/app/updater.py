@@ -78,7 +78,7 @@ def apply(current=None):
             parts = parts[1:]   # patches may carry a top folder
             name = "/".join(parts)
         bad = name.startswith("/") or ".." in parts or ":" in name or parts[-1] in KEEP or parts[0] == ".tmp" or ".tmp" in parts
-        allowed = parts[0] in ("app", "Shopping List") or name in OK_TOP or (name == "layout.json" and info.get("layout"))
+        allowed = parts[0] in ("app", "Quartermaster", "Shopping List") or name in OK_TOP or (name == "layout.json" and info.get("layout"))
         if bad or not allowed:
             continue
         files[name] = z.read(member)

@@ -18,6 +18,10 @@ You need Windows 10 or 11, Star Citizen (LIVE) and Python 3.12 or newer.
 - **In a web browser.** Double-click **Double-O Edge (browser).url**, or open http://127.0.0.1:8777/. No pairing code is needed. Handy on a second monitor if you have no Edge.
 - **On a tablet, phone or another computer.** On the game PC, double-click **Enable tablet access.vbs**. It shows an address and a pairing code. Open that address in the other device's browser and type the code once. If Windows asks about the firewall, tick Private networks and Allow. It works on your home network only, and anyone on your Wi-Fi who learns the code can press your keys, so only use it at home. Double-click **Disable tablet access.vbs** to turn it off.
 
+## Quartermaster (fleet and shopping lists)
+
+The download also includes **Quartermaster**, a planner for your ships, parts and shopping lists. Open `Quartermaster\quartermaster.html` in Chrome or Edge. Turn on "live Edge sync" in its Hub and save the file as `edge-data.js` in the same folder, and the **LISTS** button on the panel shows your fleet and what you still need to get. `HOW-TO.txt` has the steps.
+
 ## Updates
 
 When a new version is ready, a green box appears at the top of the panel with what changed. Tap **UPDATE NOW** to install it. Nothing installs by itself, and your settings and reputation numbers are never touched.
