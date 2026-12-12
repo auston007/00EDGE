@@ -1,0 +1,632 @@
+"""Double-O Edge bridge: Star Citizen's local telemetry + Game.log -> Xeneon Edge widget, button taps -> key presses.
+
+Listens on 127.0.0.1 only. Keys come only from layout.json; the page can send a button id, never a key,
+and every request needs the pairing code.
+"""
+import argparse, hashlib, hmac, http.cookies, importlib, ipaddress, json, math, pathlib, re, secrets, socket, subprocess, sys, threading, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import binds
+import keys
+import party
+import rep
+import updater
+
+ROOT = pathlib.Path(__file__).resolve().parent
+_DBG = ROOT / ".tmp" / "debug.log"
+
+
+def dbg(msg):
+    """Small trail of what the helper is doing, kept so a problem can be diagnosed afterwards."""
+    try:
+        _DBG.parent.mkdir(parents=True, exist_ok=True)
+        if _DBG.exists() and _DBG.stat().st_size > 200000:
+            _DBG.unlink()
+        with open(_DBG, "a", encoding="utf-8") as f:
+            f.write("%s pid=%s %s\n" % (time.strftime("%H:%M:%S"), __import__("os").getpid(), msg))
+    except OSError:
+        pass
+LAYOUT = ROOT.parent / "layout.json"
+PAIR = ROOT / "pair.txt"
+GAME_FOLDER = ROOT.parent / "game-folder.txt"   # written when the player points the app at their game folder
+LAN = ROOT.parent / "lan-on.txt"   # opt-in: when this file exists the panel can also be opened from a tablet on the home network
+try:
+    VERSION = (ROOT.parent / "version.txt").read_text().strip() or "?"
+except OSError:
+    VERSION = "?"
+UI = ROOT / "ui" / "index.html"   # the panel shown on the Edge; the widget in iCUE just loads it from here
+
+
+def pairing_code():
+    if not PAIR.exists():
+        PAIR.write_text(secrets.token_hex(4))
+    return PAIR.read_text().strip()
+
+lock = threading.Lock()
+state = {"frame": None, "frame_at": 0.0, "link": "starting", "server": {}}
+actionmaps = {"path": None}
+layout_cache = {"mtime": None, "data": {"modes": {}, "fixed": []}, "error": None}
+
+
+def find_game_log(text):
+    """Turn whatever folder the player typed into the Game.log it holds (the file itself, LIVE, or StarCitizen)."""
+    p = pathlib.Path(text.strip().strip('"'))
+    for c in (p, p / "Game.log", p / "LIVE" / "Game.log", p / "StarCitizen" / "LIVE" / "Game.log",
+              p / "Roberts Space Industries" / "StarCitizen" / "LIVE" / "Game.log"):
+        if c.name == "Game.log" and c.is_file():
+            return c
+    try:
+        return next((c / "Game.log" for c in sorted(p.iterdir()) if (c / "Game.log").is_file()), None)
+    except OSError:
+        return None
+
+
+def load_layout():
+    """Re-read layout.json when it changes; keep the last good one if an edit breaks it."""
+    try:
+        m = LAYOUT.stat().st_mtime_ns
+        if m != layout_cache["mtime"]:
+            data = json.loads(LAYOUT.read_text(encoding="utf-8-sig"))
+            for b in all_buttons(data):
+                keys.parse(b["key"])
+                b["label"]
+            # only remember the file's timestamp once it has loaded, so a failed read (the share was busy)
+            # is retried instead of leaving the buttons empty until the file is edited
+            layout_cache.update(mtime=m, data=data, error=None)
+    except Exception as e:
+        layout_cache["error"] = f"layout.json: {e}"
+    data = layout_cache["data"]
+    if not actionmaps["path"]:
+        return data
+    found = binds.read(actionmaps["path"])
+    stamp = (layout_cache["mtime"], binds._cache["stamp"])
+    if layout_cache.get("applied_stamp") != stamp:   # only rebuild when layout.json or the game's keybinds changed
+        layout_cache["applied"], layout_cache["applied_stamp"] = binds.apply(data, found), stamp
+    return layout_cache["applied"]
+
+
+def all_buttons(data):
+    yield from data["fixed"]
+    for mode in data["modes"].values():
+        for group in mode["groups"]:
+            for b in group["buttons"]:
+                yield b
+                yield from b.get("popup", {}).get("buttons", [])   # buttons inside a button's pop-up panel
+
+
+# ---------- telemetry ----------
+def load_stubs():
+    from grpc_tools import protoc
+    from sctel import schema
+    src = schema.resolve()
+    gen = schema.LOCAL / "gen" / src.name
+    if not (gen / "sc/game/telemetry/v1/api_pb2_grpc.py").exists():
+        gen.mkdir(parents=True, exist_ok=True)
+        files = [p.relative_to(src).as_posix() for p in src.rglob("*.proto")]
+        if protoc.main(["protoc", f"-I{src}", f"--python_out={gen}", f"--grpc_python_out={gen}", *files]):
+            raise RuntimeError("could not compile the game's data schema")
+    sys.path.insert(0, str(gen))
+    return (importlib.import_module("sc.game.telemetry.v1.api_pb2"),
+            importlib.import_module("sc.game.telemetry.v1.api_pb2_grpc"))
+
+
+def clean(v):
+    """NaN/inf would produce invalid JSON in the browser."""
+    if isinstance(v, float):
+        return v if math.isfinite(v) else None
+    if isinstance(v, dict):
+        return {k: clean(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [clean(x) for x in v]
+    return v
+
+
+def telemetry_loop(ports):
+    try:
+        import grpc
+        from google.protobuf import json_format
+        api, apig = load_stubs()
+    except Exception as e:
+        state["link"] = f"setup problem: {e}"
+        print(state["link"], file=sys.stderr)
+        return
+    while True:
+        for port in ports:
+            try:
+                with grpc.insecure_channel(f"127.0.0.1:{port}") as ch:
+                    grpc.channel_ready_future(ch).result(timeout=3)
+                    state["link"] = f"connected on {port}, waiting for you to load in"
+                    for msg in apig.GameTelemetryServiceStub(ch).TelemetryStream(api.TelemetryStreamRequest()):
+                        d = clean(json_format.MessageToDict(msg, preserving_proto_field_name=True))
+                        with lock:
+                            state.update(frame=d, frame_at=time.time(), link="live")
+            except Exception:
+                state["link"] = "no game data (is the game running with telemetry on?)"
+        time.sleep(3)
+
+
+# ---------- Game.log: which server you are on ----------
+TS = re.compile(r"^<(\d{4}-\d\d-\d\dT[\d:.]+Z)>")
+JOIN = re.compile(r"<Join PU> address\[([^\]]*)\] port\[(\d*)\] shard\[([^\]]*)\]")
+SHARD = re.compile(r"<Update Shard Id> New Shard Id: ([A-Za-z0-9_\-]+)")
+BUILD = re.compile(r"FileVersion:\s*(\S+)")
+REGIONS = {"use": "US East", "usw": "US West", "euw": "EU West", "euc": "EU Central", "ape": "Asia East",
+           "apse": "Asia / Australia", "aps": "Asia South"}
+
+
+def region_of(shard):
+    m = re.search(r"_(use|usw|euw|euc|apse|ape|aps)\d", shard or "")
+    return REGIONS[m.group(1)] if m else None
+
+
+LOGIN = re.compile(r"User Login Success - Handle\[([^\]]+)\]")
+DEATH = re.compile(r"CActor::Kill: '([^']+)' \[\d+\].*?killed by '([^']+)' \[\d+\] using '([^']+)'")
+
+
+def apply_log_line(line, server):
+    if m := LOGIN.search(line):
+        server["me"] = m[1]
+    if (m := DEATH.search(line)) and server.get("me") in (None, m[1]):
+        at = TS.match(line)
+        server["death"] = {"by": "Yourself" if m[1] == m[2] else m[2],
+                           "weapon": re.sub(r"_\d{6,}$", "", m[3]).replace("_", " "), "at": at[1] if at else None}
+    if m := BUILD.search(line):
+        server["build"] = m[1]
+    ts = TS.match(line)
+    if m := JOIN.search(line):
+        server.update(ip=m[1], port=m[2], shard=m[3].rstrip("."), joined=ts[1] if ts else None)
+    elif m := SHARD.search(line):
+        server["shard"] = m[1].rstrip(".")
+    else:
+        return
+    server["region"] = region_of(server.get("shard"))
+
+
+def log_loop(path):
+    pos, server, tail = 0, {}, b""
+    while True:
+        try:
+            if path.stat().st_size < pos:  # game restarted, new log
+                pos, server, tail = 0, {}, b""
+            with path.open("rb") as f:
+                f.seek(pos)
+                chunk = f.read()
+                pos = f.tell()
+            *lines, tail = (tail + chunk).split(b"\n")
+            for line in lines:
+                apply_log_line(line.decode("utf-8", "replace"), server)
+            state["server"] = dict(server)
+        except OSError:
+            state["server"] = {}
+        time.sleep(1)
+
+
+# ---------- web ----------
+FAILS = {}   # tablet login attempts by address: [count, first time]
+
+
+def is_private(addr):
+    try:
+        return ipaddress.ip_address(addr.split("%")[0]).is_private
+    except ValueError:
+        return False
+
+
+def lan_ip():
+    """This PC's address on the home network (no traffic is sent; the OS just picks the outgoing interface)."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sk:
+            sk.connect(("10.255.255.255", 1))
+            return sk.getsockname()[0]
+    except OSError:
+        return None
+
+
+def tablet_url():
+    ip = lan_ip()
+    return "http://%s:8777/" % ip if ip else None
+
+
+LOGIN_PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Double-O Edge</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a0b0d">
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0a0b0d;color:#e9ecf1;font-family:system-ui,sans-serif}
+form{background:#14161b;border:1px solid #272b33;border-radius:12px;padding:28px;max-width:320px;text-align:center}
+h1{font-size:15px;letter-spacing:.18em;color:#ff3b45;margin:0 0 14px}input,button{font:inherit;font-size:20px;padding:12px;border-radius:8px;border:1px solid #343945;background:#1d2027;color:inherit;width:100%;box-sizing:border-box;margin-top:10px}
+button{background:#ff3b45;border-color:#ff3b45;font-weight:700}p{color:#9aa1ad;font-size:14px}</style></head><body>
+<form method="get" action="/"><h1>DOUBLE-O EDGE</h1><p>Type the pairing code shown on the PC.</p><!--msg-->
+<input name="code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" autofocus placeholder="pairing code">
+<button type="submit">OPEN</button></form></body></html>"""
+
+# Browser page: shows the panel at the Edge's wide shape, scaled to fit the window (the panel sizes everything in
+# viewport units, so it lives in an iframe whose size we control) and reloads it when the panel file changes.
+BROWSER_PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Double-O Edge</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#050607">
+<style>html,body{margin:0;height:100%;background:#050607;overflow:hidden}iframe{position:absolute;border:0;background:#0a0b0d}
+#fs{position:fixed;left:6px;bottom:6px;width:34px;height:34px;border-radius:8px;border:1px solid #2a2f38;background:#14161b;color:#7d8491;font-size:18px;opacity:.7;display:none}@media (pointer:coarse){#fs{display:block}}
+#hint{position:fixed;right:8px;bottom:6px;font:12px system-ui,sans-serif;color:#555b66;pointer-events:none}</style></head><body>
+<iframe id="f" src="/panel"></iframe><button id="fs" title="Full screen">&#x26F6;</button><div id="hint">v__VERSION__ · double-click the background for full screen</div>
+<script>
+const RATIO=2536/696,f=document.getElementById("f");
+function fit(){let w=innerWidth,h=w/RATIO;if(h>innerHeight){h=innerHeight;w=h*RATIO}
+  f.style.width=w+"px";f.style.height=h+"px";f.style.left=(innerWidth-w)/2+"px";f.style.top=(innerHeight-h)/2+"px"}
+addEventListener("resize",fit);fit();
+document.body.addEventListener("dblclick",e=>{if(e.target===document.body)document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()});
+const toggleFs=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen()};
+document.getElementById("fs").onclick=toggleFs;
+fetch("/lan").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.on&&j.url)document.getElementById("hint").textContent="Tablet: open "+j.url+" and type code "+j.code+" · v__VERSION__"}).catch(()=>{});
+let seen=null;
+async function watch(){try{const h=(await(await fetch("/ui/hash")).json()).hash;
+  if(seen&&h!==seen)f.contentWindow.location.reload();seen=h}catch(e){}setTimeout(watch,3000)}
+watch();
+</script></body></html>"""
+
+
+FLEET_FILE = ROOT.parent / "fleet-file.txt"   # optional: another place to read edge-data.js from
+
+
+def fleet_data():
+    """edge-data.js from the Shopping List app (Hub > Export for Edge), as JSON. Default: S:\\shiphelper_list\\edge-data.js."""
+    try:
+        path = pathlib.Path(FLEET_FILE.read_text(encoding="utf-8-sig").strip()) if FLEET_FILE.exists() else pathlib.Path("S:/shiphelper_list/edge-data.js")
+        text = path.read_text(encoding="utf-8-sig")
+        text = re.sub(r"^\s*window\.EDGE_DATA\s*=\s*", "", text)
+        return {"data": json.loads(re.sub(r";\s*$", "", text))}
+    except FileNotFoundError:
+        return {"error": "Can't find edge-data.js. In the Shopping List, open Hub > Export for Edge and save it to S:\\shiphelper_list."}
+    except Exception as e:
+        return {"error": "Can't read edge-data.js: %s" % e}
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"   # reuse one connection instead of opening thousands a day
+    timeout = 20                    # an idle connection frees its thread after 20 s
+
+    def log_message(self, *a):
+        pass
+
+    def local(self):
+        """Is this request addressed the way we allow? Always this PC; with tablet access on, also this PC's
+        private network address (an IP number, never a name, so a hostile website can't point its own name at us)."""
+        host, _, port = self.headers.get("Host", "").rpartition(":")
+        if port != str(self.server.server_port):
+            return False
+        if host in ("127.0.0.1", "localhost"):
+            return True
+        return self.server.lan and is_private(host) and is_private(self.client_address[0])
+
+    def loopback(self):
+        return self.client_address[0] in ("127.0.0.1", "::1", "::ffff:127.0.0.1")
+
+    def cookie_ok(self):
+        try:
+            got = http.cookies.SimpleCookie(self.headers.get("Cookie", "")).get("doe")
+            return bool(got) and hmac.compare_digest(got.value.encode(), self.server.code.encode())
+        except Exception:
+            return False
+
+    def lan_login(self):
+        """A device on the home network must give the pairing code once; it is then remembered in a cookie."""
+        ip, now = self.client_address[0], time.time()
+        fails = FAILS.get(ip, [0, now])
+        if now - fails[1] > 60:
+            fails = [0, now]
+        if fails[0] >= 5:
+            return self.send(429, {"error": "too many tries, wait a minute"})
+        msg = ""
+        if self.path.startswith("/?"):
+            given = dict(p.split("=", 1) for p in self.path[2:].split("&") if "=" in p).get("code", "")
+            if hmac.compare_digest(given.strip().encode(), self.server.code.encode()):
+                FAILS.pop(ip, None)
+                self.send_response(302)
+                self.send_header("Set-Cookie", "doe=%s; Path=/; HttpOnly; SameSite=Strict; Max-Age=31536000" % self.server.code)
+                self.send_header("Location", "/")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            FAILS[ip] = [fails[0] + 1, fails[1]]
+            msg = "<p style='color:#ff6a72'>That code didn't match.</p>"
+        return self.send_page(LOGIN_PAGE.replace("<!--msg-->", msg))
+
+    def paired(self):  # (also needs the matching code)
+        given = self.headers.get("X-Redline-Key", "")
+        return self.local() and hmac.compare_digest(given.encode(), self.server.code.encode())
+
+    def cors(self):
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Headers", "X-Redline-Key, Content-Type")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
+        self.send_header("Access-Control-Max-Age", "600")   # let the browser remember the preflight
+
+    def do_OPTIONS(self):
+        self.send_response(204 if self.local() else 403)
+        self.cors()
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def send(self, code, body):
+        body = json.dumps(body).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.cors()
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def send_page(self, html):
+        """An HTML page for a normal browser tab. No CORS headers, so other websites can't read it, and it may
+        only be framed by this same page, so another site can't float it invisibly over a button."""
+        body = html.encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Frame-Options", "SAMEORIGIN")
+        self.send_header("Content-Security-Policy", "frame-ancestors 'self'")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        if self.path == "/" or self.path.startswith("/?") or self.path == "/panel":   # browser version of the panel
+            if not self.local():
+                return self.send(403, {"error": "local only"})
+            if not self.loopback() and not self.cookie_ok():
+                return self.lan_login() if self.path != "/panel" else self.send(403, {"error": "enter the code first"})
+            if self.path != "/panel":
+                return self.send_page(BROWSER_PAGE.replace("__VERSION__", VERSION))
+            try:
+                html = UI.read_text(encoding="utf-8")
+            except OSError:
+                return self.send(404, {"error": "no panel file"})
+            inject = '<script>var pairCode=%s;</script>' % json.dumps(self.server.code)
+            html = html.replace("<head>", "<head>" + inject, 1)
+            html = html.replace('const BRIDGE="http://127.0.0.1:8777"', "const BRIDGE=location.origin", 1)   # same address the tab was opened on
+            return self.send_page(html)
+        # The panel's own code is not secret, so it is served without the pairing code: the widget asks for it
+        # the instant it loads, often before iCUE has filled in the code. Everything else still needs pairing.
+        if self.path == "/rep/catalog":
+            if not self.paired():
+                return self.send(403, {"error": "forbidden"})
+            try:
+                return self.send(200, {"tracks": rep.catalog()})
+            except Exception as e:
+                return self.send(200, {"tracks": [], "error": str(e)})
+        if self.path == "/fleet":   # the Shopping List app's fleet and lists, for the Lists screen
+            if not self.paired():
+                return self.send(403, {"error": "forbidden"})
+            return self.send(200, fleet_data())
+        if self.path == "/lan":   # tablet address for the PC's own page to show; only to this PC
+            if not (self.local() and self.loopback()):
+                return self.send(403, {"error": "this PC only"})
+            return self.send(200, {"on": self.server.lan, "url": tablet_url(), "code": self.server.code} if self.server.lan else {"on": False})
+        if self.path.startswith("/ui/hash?heap="):
+            dbg("widget heap %s MB" % self.path.split("=", 1)[1][:6])
+            self.path = "/ui/hash"
+        if self.path in ("/ui", "/ui/hash"):
+            if not self.local():
+                return self.send(403, {"error": "local only"})
+        elif not self.paired():
+            return self.send(403, {"error": "not paired"})
+        if self.path in ("/ui", "/ui/hash"):
+            try:
+                html = UI.read_bytes()
+            except OSError:
+                return self.send(404, {"error": "no panel file"})
+            out = {"hash": hashlib.sha1(html).hexdigest()}
+            if self.path == "/ui":
+                out["html"] = html.decode("utf-8")
+            if self.path == "/ui":
+                dbg("served panel %s" % out["hash"][:8])
+            return self.send(200, out)
+        if self.path == "/state":
+            layout = load_layout()
+            with lock:
+                fresh = time.time() - state["frame_at"] < 3
+                out = {"frame": state["frame"] if fresh else None,
+                       "link": state["link"] if fresh or state["link"] != "live" else "data paused",
+                       "server": state["server"], "rep": state.get("rep"), "party": state.get("party"), "update": state.get("update"), "version": VERSION, "layout": layout, "layoutError": layout_cache["error"]}
+            return self.send(200, out)
+        self.send(404, {"error": "not found"})
+
+    def do_POST(self):
+        # Without the pairing code, nothing else on the PC's browser can press your keys.
+        try:
+            size = int(self.headers.get("Content-Length", 0))
+        except ValueError:
+            size = 0
+        raw = self.rfile.read(min(size, 1000)) if size <= 1000 else b""
+        if size > 1000:
+            self.close_connection = True   # too big to be ours: don't try to reuse this connection
+        if not self.paired() or self.path not in ("/press", "/rep/read", "/rep/save", "/rep/manual", "/game/path", "/update/apply"):
+            return self.send(403, {"error": "forbidden"})
+        try:
+            body = json.loads(raw)
+            if self.path == "/rep/manual":   # a rank the player typed in, for when the screen reader or the logs can't help
+                return self.send(200, rep.manual_set(str(body["faction"]), str(body["scope"]), str(body["rank"]), int(body.get("pct", 0))))
+            if self.path == "/update/apply":   # the player tapped UPDATE NOW; only from this PC, never from a tablet
+                if not self.loopback():
+                    return self.send(403, {"error": "this PC only"})
+                done = updater.apply(VERSION)
+                if done.get("ok"):
+                    with lock:
+                        state["update"] = None
+                    dbg("updated to v%s (%d files)" % (done["version"], done["files"]))
+                return self.send(200, done)
+            if self.path == "/game/path":    # the player points us at their game folder
+                found = find_game_log(str(body["path"]))
+                if not found:
+                    return self.send(200, {"error": "No Game.log found there. Pick the StarCitizen folder (it holds LIVE), or the LIVE folder."})
+                GAME_FOLDER.write_text(str(found), encoding="utf-8")
+                threading.Timer(1.0, restart_self, args=("game folder set",)).start()
+                return self.send(200, {"ok": True, "log": str(found)})
+            if self.path == "/rep/read":
+                found = rep.read_screen(state, str(body["faction"]), str(body["scope"]))
+                self.server.pending = None if "error" in found else found
+                return self.send(200, found)
+            if self.path == "/rep/save":   # only ever saves what the screen reader just produced
+                found, self.server.pending = getattr(self.server, "pending", None), None
+                if not found:
+                    return self.send(200, {"error": "Nothing to save, read it again"})
+                rep.save(found)
+                return self.send(200, {"ok": True})
+            wanted = body["id"]
+        except Exception:
+            return self.send(400, {"error": "bad request"})
+        button = next((b for b in all_buttons(load_layout()) if b.get("id", b["label"] + "|" + b["key"]) == wanted), None)
+        if not button:
+            return self.send(404, {"error": "unknown button"})
+        if not button["key"]:
+            return self.send(200, {"ok": False, "note": "No keyboard key for this in your game settings"})
+        ok, note = keys.press(button["key"], button.get("hold", 60))
+        self.send(200, {"ok": ok, "note": note})
+
+
+def restart_self(why):
+    dbg("restarting: " + why)
+    import os
+    flags = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP if sys.platform == "win32" else 0
+    subprocess.Popen([sys.executable, str(ROOT / "bridge.py"), *sys.argv[1:]], cwd=str(ROOT),
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     creationflags=flags, close_fds=True)
+    time.sleep(0.5)
+    os._exit(0)   # the new copy waits for the port to free up, then takes over
+
+
+def rss_mb():
+    """This process's memory in MB (None if it can't be read)."""
+    try:
+        if sys.platform == "win32":
+            import ctypes
+            from ctypes import wintypes
+
+            class Counters(ctypes.Structure):
+                _fields_ = [("cb", wintypes.DWORD), ("faults", wintypes.DWORD), ("peak", ctypes.c_size_t),
+                            ("working", ctypes.c_size_t), ("a", ctypes.c_size_t), ("b", ctypes.c_size_t),
+                            ("c", ctypes.c_size_t), ("d", ctypes.c_size_t), ("pagefile", ctypes.c_size_t),
+                            ("peakpagefile", ctypes.c_size_t)]
+            k, ps = ctypes.windll.kernel32, ctypes.windll.psapi
+            k.GetCurrentProcess.restype = ctypes.c_void_p
+            ps.GetProcessMemoryInfo.argtypes = [ctypes.c_void_p, ctypes.POINTER(Counters), wintypes.DWORD]
+            c = Counters()
+            c.cb = ctypes.sizeof(c)
+            ps.GetProcessMemoryInfo(k.GetCurrentProcess(), ctypes.byref(c), c.cb)
+            return c.working / 1048576
+        with open("/proc/self/status") as f:
+            return int(next(l for l in f if l.startswith("VmRSS")).split()[1]) / 1024
+    except Exception:
+        return None
+
+
+def watch_memory(limit_mb=700):
+    """Runaway guard: log memory every 5 minutes, and restart cleanly if this helper ever balloons."""
+    n = 0
+    while True:
+        time.sleep(60)
+        mb = rss_mb()
+        if mb is None:
+            return
+        if n % 5 == 0:
+            dbg("memory %.0f MB, %d threads" % (mb, threading.active_count()))
+        n += 1
+        if mb > limit_mb:
+            restart_self("memory %.0f MB is over the %d MB limit" % (mb, limit_mb))
+
+
+def watch_code():
+    """Restart the helper when its own files change, so an update applies by itself."""
+    launcher = ROOT.parent / "Double-O Edge.vbs"
+    def snap():
+        # compare file contents, not timestamps: network shares can report jittery mtimes
+        paths = [*ROOT.glob("*.py"), *(ROOT / "sctel").glob("*.py"), ROOT / "requirements.txt"]
+        out = {}
+        for p in paths:
+            try:
+                out[str(p)] = hashlib.sha1(p.read_bytes()).hexdigest()
+            except OSError:
+                pass
+        return out
+    base = snap()
+    while True:
+        time.sleep(5)
+        now = snap()
+        if now == base:
+            continue
+        time.sleep(4)   # let a multi-file update finish copying
+        if snap() != now:
+            continue
+        try:
+            restart_self("code changed")
+        except Exception as e:
+            dbg("restart failed: %r" % (e,))
+        base = now
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--game-port", type=int, help="telemetry port (default: try 2942 then 50051)")
+    ap.add_argument("--log", help="path to Game.log")
+    ap.add_argument("--demo", action="store_true", help="fake data, no game needed, no keys sent")
+    a = ap.parse_args()
+    if a.demo:
+        import demo
+        keys.DRY_RUN = True
+        threading.Thread(target=demo.run, args=(state, lock), daemon=True).start()
+    else:
+        from sctel import paths
+        log = pathlib.Path(a.log) if a.log else None
+        if not log and GAME_FOLDER.exists():   # the player pointed us at their game by hand
+            log = find_game_log(GAME_FOLDER.read_text(encoding="utf-8", errors="replace")) or None
+        if not log:
+            sc = paths.find_sc_dir()
+            log = sc / paths.default_channel(sc) / "Game.log" if sc else None
+        if log:
+            print("Game.log:", log)
+            actionmaps["path"] = log.parent / "user/client/0/Profiles/default/actionmaps.xml"
+            threading.Thread(target=rep.run, args=(state, log), daemon=True).start()
+            threading.Thread(target=party.run, args=(state, log), daemon=True).start()
+            threading.Thread(target=log_loop, args=(log,), daemon=True).start()
+        else:
+            print("Could not find Star Citizen. Set SC_DIR to your StarCitizen folder.")
+            state["rep"] = {"status": "Can't find your Star Citizen folder", "rows": [], "needFolder": True,
+                            "diag": "The helper looked in the usual places and the RSI Launcher log and found no StarCitizen folder."}
+        ports = [a.game_port] if a.game_port else [2942, 50051]
+        threading.Thread(target=telemetry_loop, args=(ports,), daemon=True).start()
+        threading.Thread(target=watch_code, daemon=True).start()
+        threading.Thread(target=updater.run, args=(state, lock, VERSION, dbg), daemon=True).start()
+        threading.Thread(target=watch_memory, daemon=True).start()
+    # On Windows SO_REUSEADDR lets two helpers share the port and answer in turns (flickering panel), so don't set it.
+    ThreadingHTTPServer.allow_reuse_address = sys.platform != "win32"
+    for attempt in range(20):
+        try:
+            server = ThreadingHTTPServer(("0.0.0.0" if LAN.exists() else "127.0.0.1", 8777), Handler)
+            break
+        except OSError:
+            if attempt == 19:
+                raise
+            time.sleep(1)
+    server.daemon_threads = True
+    server.lan = LAN.exists()
+    server.code = pairing_code()
+    try:   # lets "Enable tablet access.vbs" tell you the address to open on the tablet
+        tfile = ROOT / ".tmp" / "tablet.txt"
+        tfile.parent.mkdir(parents=True, exist_ok=True)
+        if server.lan:
+            tfile.write_text("Open this on the tablet:\r\n%s\r\n\r\nPairing code (type it once):\r\n%s\r\n" % (tablet_url(), server.code))
+        elif tfile.exists():
+            tfile.unlink()
+    except OSError:
+        pass
+    print(f"\n  PAIRING CODE: {server.code}\n  Type it into the widget's settings in iCUE. Leave this window open.\n", flush=True)
+    server.serve_forever()
+
+
+if __name__ == "__main__":
+    dbg("start v" + VERSION)
+    try:
+        main()
+    except BaseException:
+        import traceback
+        dbg("CRASH " + traceback.format_exc())
+        raise

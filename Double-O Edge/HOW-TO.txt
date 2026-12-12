@@ -1,0 +1,79 @@
+DOUBLE-O EDGE: HOW TO
+
+1. INSTALL (once)
+   a. Install Python 3.12 or newer from python.org. Tick "Add python.exe to PATH".
+   b. Unzip this folder somewhere permanent, like Documents. Do not run it from inside the zip.
+   c. Double-click "Double-O Edge.vbs". The first time, a window installs what it needs (a minute
+      or two) and turns on the game's telemetry feed.
+   d. IMPORTANT: restart your PC, or sign out and back in, before starting Star Citizen. The game
+      only sees the telemetry setting if it was started after it was set. Without this the panel
+      shows WAITING forever.
+   e. After that it starts by itself whenever you sign in to Windows.
+
+2. OPEN THE PANEL
+   Double-click "Double-O Edge (browser).url", or open http://127.0.0.1:8777/ in any browser.
+   Double-click the empty background for full screen (or tap the small square at the bottom left
+   on a touch screen). It is built wide, so a normal window shows black bars. A second monitor works best.
+   The panel says WAITING until you are loaded into a server in game.
+
+3. USING IT
+   - The big buttons press your own keybinds. If a button does nothing, that action has no
+     keyboard key in your game settings.
+   - AUTO follows what you are doing. Tap FLYING, TURRET, SEATED, ON FOOT or EVA to lock a mode
+     if AUTO picks the wrong one. Tap AUTO to go back.
+   - To change the buttons, edit layout.json in Notepad. The panel updates within seconds.
+   - Some buttons light up green while the game says that feature is ON: Landing gear, VTOL,
+     Coupled, Cruise, the four Power buttons (All, Thrusters, Shields, Weapons), Gimbal (lit =
+     locked), Headlights and Lights, and, on the turret screen and Night vision. They follow the real
+     game state, even if you switched it with the keyboard. Buttons with no light (Decoy, Target,
+     Auto target and so on) are actions with no on/off state the game reports.
+   - To make another button light up, add a "state" line to it in layout.json, for example
+     "state": "vehicle.state.lights_enabled". Ask for help if you want one added.
+
+4. REPUTATION (REP tab)
+   The list is an estimate counted from your logs since the wipe. You can correct it three ways.
+   A. Read it from the game (best): run the game in Borderless or Windowed mode. In mobiGlas open
+      the faction's reputation page so every rank bar shows. In the panel tap REP, tap the
+      faction, tap READ, check the rank and percent, then tap SAVE.
+   B. Set it by hand: tap SET BY HAND (or the + button). Pick the faction, your current rank, and
+      how far along the bar you are (the -10 / -1 / +1 / +10 buttons), then SAVE. The estimate
+      adds the contracts you finish from then on.
+   C. Wrong game folder: tap GAME FOLDER, paste your Star Citizen folder (for example
+      D:\Games\StarCitizen, or the one holding LIVE) and tap USE THIS FOLDER. The helper restarts
+      by itself.
+   If the list is empty, the grey line on the REP tab says why (which Game.log it reads, how many
+   contracts it found, whether the data loaded). Send that line, with the version number, if you
+   ask for help.
+
+5. USE IT ON A TABLET, PHONE OR ANOTHER COMPUTER (same home network)
+   a. On the game PC double-click "Enable tablet access.vbs". It restarts the helper and shows an
+      address like http://192.168.1.20:8777/ and a pairing code. If Windows asks about the
+      firewall, tick Private networks and click Allow.
+   b. On the other device open that address in a browser and type the code once.
+   c. Tapping buttons there presses the keys on the game PC. The game keeps focus.
+   d. On an iPad use Share > Add to Home Screen for a full-screen icon. Landscape works best.
+   e. To turn it off, double-click "Disable tablet access.vbs".
+   It works only inside your home network. Anyone on that Wi-Fi who learns the code can press your
+   buttons, so keep the code private and leave this off on shared Wi-Fi.
+
+6. UPDATING
+   Unzip the new version over the old folder (replace files), then double-click
+   "Double-O Edge.vbs" once to restart it. Your own settings (rep_set.json, game-folder.txt,
+   lan-on.txt) are kept. The version number is on the browser page and on the REP tab.
+
+7. IF SOMETHING IS WRONG
+   - Panel says WAITING: you must be loaded into a server. If it never changes, restart the PC (or
+     sign out and in) so the game gets the telemetry setting, then start the game again.
+   - Page does not open: double-click "Double-O Edge.vbs" and wait 20 seconds. If a window says
+     Python is missing, install it from python.org.
+   - Buttons missing, or the panel is blank: double-click "Double-O Edge.vbs" to restart. Still
+     wrong: send app\.tmp\debug.log and %LOCALAPPDATA%\Double-O Edge\helper.log (press Win+R and
+     paste that path to open it).
+   - REP empty or wrong: see section 4. The grey line tells you which problem it is.
+   - Stop it starting at sign-in: press Win+R, type shell:startup and delete "Double-O Edge.vbs".
+   - Remove it completely: delete the folder, the startup file above, and
+     %LOCALAPPDATA%\Double-O Edge.
+
+8. PRIVACY
+   Nothing leaves your PC, apart from downloading public reputation data and add-ons. Your pairing
+   code is in app\pair.txt and is made on your own PC. It is not in the zip.

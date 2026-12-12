@@ -1,0 +1,309 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>'Double-O Edge'</title>
+<link rel="icon" type="image/svg+xml" href="resources/icon.svg" />
+<meta name="x-icue-restrictions" data-restrictions='[{ "device": "dashboard_lcd" }]' />
+<meta name="x-icue-interactive" content="true" />
+<meta name="x-icue-property" content="pairCode" data-label="'Pairing code'" data-type="textfield" data-default="''" />
+<script type="application/json" id="x-icue-groups">[{"title":"'Double-O Edge'","properties":["pairCode"]}]</script>
+</head><body>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0a0b0d;color:#e9ecf1;font-family:"Bahnschrift","Segoe UI",system-ui,sans-serif}
+body{display:grid;grid-template-columns:22% minmax(0,1fr) 22%;gap:.7vw;padding:.7vw}
+section{min-height:0;display:flex;flex-direction:column;gap:.7vw}
+.box{background:#14161b;border:1px solid #272b33;border-radius:.6vw;padding:.8vw}
+h2{font-size:.85vw;letter-spacing:.18em;color:#ff3b45;text-transform:uppercase;margin-bottom:.5vw}
+.vital{margin-bottom:.55vw}.vital div:first-child{display:flex;justify-content:space-between;font-size:1.15vw}
+.bar{height:.75vw;background:#262a32;border-radius:1vw;overflow:hidden;margin-top:.2vw}.bar i{display:block;height:100%;width:0;background:#37c978}
+.low .bar i{background:#ff3b45}.low b{color:#ff3b45}
+button{font:inherit;color:inherit;background:#1d2027;border:1px solid #343945;border-radius:.5vw;font-size:1.1vw;cursor:pointer;touch-action:manipulation;min-height:0;overflow:hidden}
+button:active,button.hit{background:#ff3b45;border-color:#ff3b45}button.on{border-color:#ff3b45;color:#ff6a72}button.lit{border-color:#37c978;background:#16291f;color:#7ff0ae}
+.listsbox{display:flex;flex-direction:column;min-height:0}.listsbody{flex:1;display:grid;grid-template-columns:1.2fr 1fr;gap:.8vw;min-height:0}
+.lcol{overflow:auto;min-height:0}.lcol h2{margin:.2vw 0}.lship{border:1px solid #343945;border-radius:.5vw;padding:.5vw;margin:.3vw 0;background:#14171d}.lship.child{margin-left:1.2vw;border-left:.25vw solid #ffb020}
+.lship b{font-size:1.4vw;display:block}.lship small,.litem small{color:#9aa1ad;font-size:1vw}.chip{display:inline-block;font-size:1vw;padding:.1vw .6vw;margin:.2vw .3vw 0 0;border:1px solid #343945;border-radius:2vw;background:#1d2027}.chip.mod{border-color:#ff6a72;color:#ff6a72}.chip small{margin-right:.3vw}
+.ltabs{display:flex;flex-wrap:wrap;gap:.4vw;margin:.3vw 0}.ltabs button{min-height:2.6vw;font-size:1vw;padding:0 .8vw}.litem{display:flex;gap:.6vw;font-size:1.3vw;padding:.3vw 0;border-bottom:1px solid #232830}.litem small{margin-left:auto;align-self:center}
+.listback{min-height:4vw;font-size:1.4vw;margin-top:.6vw}
+#fixed{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:.5vw;min-height:0}
+#panel{flex:1;min-height:0}
+#head{display:flex;justify-content:space-between;align-items:baseline}#mode{font-size:2.4vw;font-weight:700;letter-spacing:.08em}#sub{font-size:1.05vw;color:#9aa1ad}
+#groups{flex:1;display:flex;gap:.7vw;min-height:0}.group{flex:1;display:flex;flex-direction:column;min-width:0}
+.grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:.5vw;min-height:0}
+#groups.one .grid{grid-template-columns:repeat(4,1fr)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:.3vw .8vw;font-size:1.05vw}dt{color:#9aa1ad}dd{text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#modes{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:.4vw;min-height:0}
+.plist{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:.5vw;font-size:1.05vw}.plist p{color:#9aa1ad}.pm{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 .7vw;align-items:center}.pm .dot{grid-row:1/3;width:.9vw;height:.9vw;border-radius:50%;background:#555}.pm.tracked .dot{background:#37c978}.pm.mission .dot{background:#ffb347}.pm b{font-size:1.25vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pm span{color:#9aa1ad;font-size:.9vw}.pe{display:flex;flex-direction:column}.pe small{color:#9aa1ad;font-size:.8vw}
+.repbox h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.box.repbox{position:relative;min-height:0;padding-right:5.2vw}.repnav{position:absolute;top:.6vw;bottom:.6vw;right:.6vw;width:3.8vw;display:flex;flex-direction:column;gap:.5vw}.repnav button{flex:1}.reppick{display:flex;flex-direction:column;gap:.8vw;min-height:0}.reppick p{margin:0;font-size:1.3vw}.picks{display:flex;gap:1vw;margin-top:auto}.picks button{flex:1;min-height:5vw}
+.rep{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;grid-auto-rows:max-content;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:.35vw 1.4vw;font-size:1vw}.rep div div:first-child{display:flex;justify-content:space-between;gap:.5vw;white-space:nowrap}.rep .bar{height:.45vw}.rep b{min-width:0;overflow:hidden;text-overflow:ellipsis}.rep span{flex:none}.rep small{color:#9aa1ad;font-size:.8vw}
+#upd{display:none;background:#16291f;border:1px solid #37c978;border-radius:.5vw;padding:.5vw;margin:.3vw 0;font-size:1vw;color:#7ff0ae}#upd.on{display:block}#upd button{min-height:3vw;font-size:1.1vw;margin:.4vw .4vw 0 0;padding:0 1vw}
+#msg{font-size:.9vw;color:#ffb347;min-height:1.2vw}
+#server,#ship,#death{font-size:.85vw;gap:.05vw .8vw}h2{margin-bottom:.25vw}.box{padding:.55vw .8vw}#modes{min-height:4.5vw}section:last-of-type{gap:.4vw}
+</style><section>
+  <div class="box"><h2>Pilot status</h2><div id="vitals"></div></div>
+  <div id="fixed"></div>
+</section>
+<section>
+  <div class="box" id="head"><span id="mode">WAITING</span><span id="sub"></span></div>
+  <div id="panel"><div id="groups" style="height:100%"></div></div>
+  <div id="upd"></div>
+  <div id="msg"></div>
+</section>
+<section>
+  <div class="box"><h2>Server</h2><dl id="server"></dl></div>
+  <div class="box"><h2>Ship</h2><dl id="ship"></dl></div>
+  <div id="modes"></div>
+</section>
+<script>
+icueEvents={onDataUpdated:()=>{},onICUEInitialized:()=>{}};
+const BRIDGE="http://127.0.0.1:8777";
+function code(){try{return String(Function('return typeof pairCode!=="undefined"?pairCode:""')()).trim()}catch(e){return""}}
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+let data=null,lockMode=null,drawn="",note="",noteUntil=0;
+const tail=v=>String(v||"").split("_STATE_").pop().split("_ROLE_").pop();
+
+function detect(f){
+  if(!f||!f.actor)return null;
+  const s=f.actor.state||{},loco=String(s.locomotion||""),role=String(s.crew_role||"");
+  if(loco.endsWith("EVA"))return"eva";
+  if(loco.endsWith("ON_FOOT"))return"on_foot";
+  if(!loco.endsWith("SEATED"))return null;
+  if(role.endsWith("PILOT")&&!/turret/i.test(s.seat_name||""))return"pilot";
+  if(role.endsWith("GUNNER")||/turret|gunner/i.test(s.seat_name||"")||f.turret)return"turret";
+  return"seat";
+}
+async function press(btn,def){
+  btn.classList.add("hit");
+  try{
+    const r=await fetch(BRIDGE+"/press",{method:"POST",headers:{"X-Redline-Key":code(),"Content-Type":"application/json"},body:JSON.stringify({id:def.id||def.label+"|"+def.key})});
+    const j=await r.json();if(!j.ok){note=j.note||j.error;noteUntil=Date.now()+4000}
+  }catch(e){note="Bridge not running";noteUntil=Date.now()+4000}
+  setTimeout(()=>btn.classList.remove("hit"),150);
+}
+let countBtns=[];   // buttons that show how many are left (decoys, noise)
+const paintCounts=f=>{const list=(f&&f.weapons&&f.weapons.countermeasures)||null;
+  for(const[b,label,kind]of countBtns){const c=list&&list.find(x=>String(x.type).includes(kind)||x.type===(kind==="DECOY"?1:2));
+    const t=list?label+" · "+(c&&c.amount?c.amount:0):label;if(b.textContent!==t)b.textContent=t}};
+let stateBtns=[];   // buttons that light up while the game reports their feature as on
+const getp=(o,p)=>p.split(".").reduce((a,k)=>a==null?undefined:a[k],o);
+const stateOn=(spec,f)=>{const neg=spec[0]==="!";if(neg)spec=spec.slice(1);const[p,t]=spec.split("~"),v=getp(f,p);
+  const r=t!==undefined?String(v==null?"":v).includes(t):!!v;return neg?!r:r};
+const paintState=f=>{for(const[b,sp]of stateBtns){const on=!!f&&stateOn(sp,f);if(b.classList.contains("lit")!==on)b.classList.toggle("lit",on)}};
+let popup=null,popMode=null;   // a button that opens a small panel of more buttons (shield faces)
+let backTo=null;   // what the Lists screen returns to
+const key=def=>{const b=el("button",def.label);if(def.wide)b.style.gridColumn="1/-1";b.onclick=def.popup?()=>{popup=def.popup;popMode=lockMode||"auto";drawn="";render()}:def.view?()=>{if(lockMode===def.view){lockMode=backTo}else{backTo=lockMode;lockMode=def.view}drawn="";render()}:()=>press(b,def);if(def.state)stateBtns.push([b,def.state]);if(def.count)countBtns.push([b,def.label,def.count]);return b};
+
+let reading=null,folderOpen=false;   // faction row being read from mobiGlas
+async function repCall(path,body){
+  try{return await(await fetch(BRIDGE+path,{method:"POST",headers:{"X-Redline-Key":code(),"Content-Type":"application/json"},body:JSON.stringify(body)})).json()}
+  catch(e){return{error:"Bridge not running"}}
+}
+function repPanel(){
+  const box=el("div",null,"box group reppick"),buttons=el("div",null,"picks");
+  const add=(t,fn)=>{const b=el("button",t);b.onclick=fn;buttons.append(b)};
+  const close=()=>{reading=null;delete $("groups").dataset.rep;render()};
+  const read=async()=>{const mine=reading;mine.busy=true;mine.found=null;repPanel();
+    const found=await repCall("/rep/read",{faction:mine.faction,scope:mine.scope});
+    if(reading!==mine)return;mine.busy=false;mine.found=found;repPanel()};
+  const f=reading.found;
+  box.append(el("h2",reading.faction+" · "+reading.track));
+  if(reading.busy)box.append(el("p","Reading the screen…"));
+  else if(!f){box.append(el("p","In game, open mobiGlas > Reputation > "+reading.faction+" so every "+reading.track+" rank is showing. Then tap READ."));add("READ",read)}
+  else if(f.error){box.append(el("p",f.error));add("TRY AGAIN",read)}
+  else{box.append(el("p",f.rank+" · bar "+f.pct+"% · about "+f.points.toLocaleString()),el("p","Does that match mobiGlas?"));
+    add("SAVE",async()=>{const j=await repCall("/rep/save",{});if(j.ok){note="Saved "+reading.faction;noteUntil=Date.now()+4000;close()}else{reading.found=j;repPanel()}});add("READ AGAIN",read)}
+  add("CANCEL",close);
+  box.append(buttons);$("groups").className="one";$("groups").replaceChildren(box);
+}
+async function manualPanel(){
+  const m=reading,box=el("div",null,"box group reppick"),buttons=el("div",null,"picks"),scroll=el("div",null,"rep");
+  const add=(t,fn,cls)=>{const b=el("button",t,cls||"");b.onclick=fn;buttons.append(b)};
+  const close=()=>{reading=null;delete $("groups").dataset.rep;render()};
+  const again=()=>{$("groups").replaceChildren();manualPanel()};
+  if(!m.tracks){
+    box.append(el("h2","Set your rank by hand · loading…"));
+    try{const r=await fetch(BRIDGE+"/rep/catalog",{headers:{"X-Redline-Key":code()}});m.tracks=(await r.json()).tracks||[]}catch(e){m.tracks=[]}
+    if(reading!==m)return;
+    box.replaceChildren();
+  }
+  const done=()=>{reading=null;delete $("groups").dataset.rep;render()};
+  if(!m.tracks.length){box.append(el("h2","Set your rank by hand"),el("p","The faction list isn't available. Restart the helper (double-click Double-O Edge.vbs) and try again."));add("BACK",close)}
+  else if(!m.pick){
+    box.append(el("h2","Set your rank by hand · pick a faction"));
+    scroll.append(...m.tracks.map(t=>{const d=el("div"),top=el("div");top.append(el("b",t.faction),el("span",t.track));d.append(top);d.onclick=()=>{m.pick=t;m.rank=null;m.pct=0;again()};return d}));
+    box.append(scroll);add("CANCEL",close)
+  }else if(!m.rank){
+    box.append(el("h2",m.pick.faction+" · "+m.pick.track+" · which rank are you?"));
+    scroll.append(...m.pick.ranks.map(k=>{const d=el("div"),top=el("div");top.append(el("b",k.name));d.append(top);d.onclick=()=>{m.rank=k.name;again()};return d}));
+    box.append(scroll);add("BACK",()=>{m.pick=null;again()});add("CANCEL",close)
+  }else{
+    const last=m.pick.ranks[m.pick.ranks.length-1].name===m.rank;
+    box.append(el("h2",m.pick.faction+" · "+m.rank));
+    if(m.saved)box.append(el("p",m.saved));
+    else if(last)box.append(el("p","That's the top rank, nothing more to set."));
+    else box.append(el("p","How far along the bar to the next rank are you? "+m.pct+"%  (0 if you just ranked up; the estimate adds your contracts from here)"));
+    if(!last&&!m.saved){const q=el("div",null,"picks");[["−10",-10],["−1",-1],["+1",1],["+10",10]].forEach(([t,n])=>{const b=el("button",t);b.onclick=()=>{m.pct=Math.max(0,Math.min(99,m.pct+n));again()};q.append(b)});box.append(q)}
+    if(!m.saved)add("SAVE",async()=>{const j=await repCall("/rep/manual",{faction:m.pick.faction,scope:m.pick.scope,rank:m.rank,pct:last?0:m.pct});
+      if(j.ok){m.saved="Saved. Set another faction or go back.";again()}else{m.saved=j.error||"Could not save";again()}});
+    add(m.saved?"SET ANOTHER":"BACK",()=>{m.pick=null;m.rank=null;m.saved=null;again()});add("DONE",done)
+  }
+  box.append(buttons);$("groups").className="one";$("groups").replaceChildren(box);
+}
+function drawRep(){
+  if(reading)return;
+  const r=data.rep||{status:"restart the helper on the PC to get reputation",rows:[]},sig=JSON.stringify(r);
+  if($("groups").dataset.rep===sig)return;$("groups").dataset.rep=sig;
+  const box=el("div",null,"box group repbox"),list=el("div",null,"rep"),top=$("groups").querySelector(".rep")?.scrollTop||0;
+  list.append(...r.rows.map(x=>{const d=el("div"),top=el("div"),bar=el("div",null,"bar"),i=el("i");
+    top.append(el("b",x.faction),el("span",x.rank+" · "+x.points.toLocaleString()));i.style.width=x.pct+"%";bar.append(i);
+    d.onclick=()=>{if(x.scope){reading={faction:x.faction,scope:x.scope,track:x.track};delete $("groups").dataset.rep;repPanel()}};
+    d.append(top,bar,el("small",x.track+(x.next?" · "+x.toNext.toLocaleString()+" to "+x.next:" · top rank")));return d}));
+  if(!r.rows.length){
+    const q=el("p",r.rows.length?"":"No ranks yet. Tap SET BY HAND to pick your faction and rank, or open mobiGlas and read it from the screen.");q.style.cssText="font-size:1vw;margin:.4vw 0";list.append(q);
+    const b=el("button","SET BY HAND");b.style.cssText="min-height:4vw;font-size:1.2vw;width:100%;margin:.4vw 0";b.onclick=()=>{reading={manual:true};delete $("groups").dataset.rep;manualPanel()};list.append(b)}
+  if(!r.needFolder){const c=el("button","GAME FOLDER");c.style.cssText="min-height:2.6vw;font-size:.95vw;width:100%;margin:.4vw 0";c.onclick=()=>{folderOpen=!folderOpen;delete $("groups").dataset.rep;drawRep()};list.append(c)}
+  if(r.needFolder||folderOpen){
+    const w=el("div");w.style.cssText="margin:.6vw 0;display:flex;flex-direction:column;gap:.4vw";
+    const cur=el("p",r.log?"Reading: "+r.log:"");cur.style.cssText="font-size:.85vw;color:#9aa1ad;user-select:text";w.append(cur);
+    const t=el("p","Where is Star Citizen installed? Paste the folder, for example D:\\Games\\StarCitizen or the one that has LIVE in it.");t.style.cssText="font-size:.95vw";
+    const i=document.createElement("input");i.placeholder="C:\\Program Files\\Roberts Space Industries\\StarCitizen";i.style.cssText="font:inherit;font-size:1vw;padding:.6vw;background:#1d2027;color:#e9ecf1;border:1px solid #343945;border-radius:.4vw;user-select:text";
+    const g=el("button","USE THIS FOLDER");g.style.cssText="min-height:3.5vw;font-size:1.1vw";const msg=el("p","");msg.style.cssText="font-size:.9vw;color:#ff6a72";
+    g.onclick=async()=>{const j=await repCall("/game/path",{path:i.value});msg.textContent=j.ok?"Found it. Restarting the helper, give it 20 seconds.":(j.error||"Could not use that folder")};
+    w.append(t,i,g,msg);list.append(w)}
+  if(r.diag){const q=el("p",r.diag);q.style.cssText="font-size:.8vw;color:#9aa1ad;margin:.4vw 0;user-select:text";list.append(q)}
+  box.append(el("h2",r.status||("Tap one to read it · "+r.counted+" contracts since "+(r.since||"—")+(r.unknown?" · "+r.unknown+" not matched":""))),list);
+  const nav=el("div",null,"repnav");
+  if(r.rows.length){const b=el("button","＋");b.title="Set a rank by hand";b.onclick=()=>{reading={manual:true};delete $("groups").dataset.rep;manualPanel()};nav.append(b)}
+  nav.append(...[["▲",-1],["▼",1]].map(([t,n])=>{const b=el("button",t);b.onclick=()=>list.scrollBy({top:n*list.clientHeight*.8,behavior:"smooth"});return b}));
+  box.append(nav);$("groups").className="";$("groups").replaceChildren(box);list.scrollTop=top;
+}
+const ago=t=>{if(!t)return"";const s=Math.max(0,(Date.now()-Date.parse(t))/1000);return s<90?"just now":s<5400?Math.round(s/60)+" min ago":s<172800?Math.round(s/3600)+" h ago":Math.round(s/86400)+" d ago"};
+let fleet=null,fleetErr="",fleetSel=null,showDone=false,fleetAt=0;
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function loadFleet(){
+  fleetAt=Date.now();
+  try{const j=await(await fetch(BRIDGE+"/fleet",{headers:{"X-Redline-Key":code()}})).json();
+    if(j.data){const changed=!fleet||j.data.exportedAt!==fleet.exportedAt;fleet=j.data;fleetErr="";if(changed)delete $("groups").dataset.lists}
+    else if(fleetErr!==j.error){fleetErr=j.error||"";delete $("groups").dataset.lists}}
+  catch(e){fleetErr="Bridge not running"}
+  if(lockMode==="lists")drawLists();
+}
+function drawLists(){
+  if(Date.now()-fleetAt>3000)loadFleet();
+  const g=$("groups");if(g.dataset.lists)return;g.dataset.lists="1";
+  const box=el("div",null,"box group listsbox"),back=el("button","◀ BACK");back.className="listback";back.onclick=()=>{lockMode=backTo;drawn="";render()};
+  const body=el("div",null,"listsbody");
+  if(!fleet){body.append(el("p",fleetErr||"Loading..."))}
+  else{
+    const ships=[];fleet.sheets.forEach(sh=>sh.items.forEach(i=>{if(i.ship){i.sheet=sh.name;ships.push(i)}}));
+    const by={},ids={};ships.forEach(s=>{ids[s.id]=1;(by[s.parent||""]=by[s.parent||""]||[]).push(s)});
+    const chip=(l,s)=>{if(!s)return"";const cur=s.current||s.stock||"-",mod=s.stock&&s.current&&s.stock!==s.current;return'<span class="chip'+(mod?" mod":"")+'"><small>'+l+"</small>"+esc(cur)+"</span>"};
+    const chips=sl=>{if(!sl)return"";return[...(sl.powerPlants||[]).map(s=>chip("PP",s)),...(sl.coolers||[]).map(s=>chip("CL",s)),...(sl.shields||[]).map(s=>chip("SH",s)),chip("QT",sl.qt),chip("RDR",sl.radar),sl.paint&&sl.paint.current&&sl.paint.current!=="Stock"?chip("Paint",sl.paint):""].join("")};
+    let html="";const walk=(s,child)=>{html+='<div class="lship'+(child?" child":"")+'"><b>'+esc(s.ship.nick||s.ship.type)+"</b><small>"+esc(s.ship.type)+" - "+esc(s.sheet)+"</small><div>"+chips(s.ship.slots)+"</div></div>";(by[s.id]||[]).forEach(k=>walk(k,true))};
+    ships.filter(s=>!s.parent||!ids[s.parent]).forEach(s=>walk(s,false));
+    const fl=el("div",null,"lcol");fl.append(el("h2","Fleet and parts ("+ships.length+")"));const fb=el("div");fb.innerHTML=html||"<p>No ships in your lists.</p>";fl.append(fb);
+    const lists=fleet.sheets.filter(sh=>sh.items.some(i=>!i.ship));
+    if(!fleetSel||!lists.some(l=>l.id===fleetSel))fleetSel=lists[0]&&lists[0].id;
+    const tl=el("div",null,"lcol");tl.append(el("h2","Still to get"));
+    const tabs=el("div",null,"ltabs");
+    lists.forEach(l=>{const b=el("button",l.name+" ("+l.items.filter(i=>!i.ship&&!i.checked).length+")",l.id===fleetSel?"on":"");b.onclick=()=>{fleetSel=l.id;delete g.dataset.lists;drawLists()};tabs.append(b)});
+    const sd=el("button",(showDone?"hide":"show")+" done",showDone?"on":"");sd.onclick=()=>{showDone=!showDone;delete g.dataset.lists;drawLists()};tabs.append(sd);
+    const cur=lists.find(l=>l.id===fleetSel),its=cur?cur.items.filter(i=>!i.ship&&(showDone||!i.checked)):[];
+    const ib=el("div");ib.innerHTML=its.length?its.map(i=>'<div class="litem"><span>'+(i.checked?"&#9745;":"&#9744;")+"</span><span>"+esc(i.text)+'</span><small>'+esc(i.category)+"</small></div>").join(""):"<p>Nothing left on this list.</p>";
+    tl.append(tabs,ib);body.append(fl,tl);
+    box.append(el("h2","Updated "+new Date(fleet.exportedAt).toLocaleTimeString()+(fleetErr?" · "+fleetErr:"")))}
+  box.append(body,back);g.className="one";g.replaceChildren(box);
+}
+function drawParty(){
+  const p=data.party||{members:[],events:[]},sig=JSON.stringify(p).replace(/"since":"[^"]*"/g,"");
+  const stamp=Math.floor(Date.now()/30000);if($("groups").dataset.party===sig+stamp)return;$("groups").dataset.party=sig+stamp;
+  const who=el("div",null,"box group"),feed=el("div",null,"box group");
+  who.append(el("h2","Party · beta"+(p.leader?" · leader "+p.leader:"")));
+  const list=el("div",null,"plist");
+  if(p.error)list.append(el("p","Party reader problem: "+p.error));
+  else if(!p.members.length)list.append(el("p",p.inParty===false?"No party. Invite someone in game and they appear here.":"Nobody else tracked yet. Party mates appear once the game shows their marker."));
+  list.append(...p.members.map(m=>{const d=el("div",null,"pm "+m.state);
+    d.append(el("i",null,"dot"),el("b",m.name),el("span",m.state==="tracked"?"in your party · live":m.state==="mission"?"on "+m.missions+" of your mission"+(m.missions>1?"s":""):"party · out of range "+ago(m.since)));return d}));
+  who.append(list);feed.append(el("h2","Recent"));
+  const ev=el("div",null,"plist");
+  ev.append(...(p.events.length?p.events:[{text:"Nothing yet this session"}]).map(e=>{const d=el("div",null,"pe");d.append(el("small",ago(e.t)),el("span",e.text));return d}));
+  feed.append(ev);$("groups").className="";$("groups").replaceChildren(who,feed);
+}
+function drawButtons(mode){
+  if(mode!=="rep")reading=null;
+  if(popup&&popMode!==(lockMode||"auto")+""&&(lockMode||"auto")!==popMode)popup=null;
+  const L=data.layout,sig=mode+JSON.stringify(L)+(popup?popup.title:"");
+  if(sig===drawn)return;drawn=sig;stateBtns=[];countBtns=[];delete $("groups").dataset.rep;delete $("groups").dataset.lists;
+  $("fixed").replaceChildren(...L.fixed.map(key));
+  const m=L.modes[mode],groups=m?m.groups:[];
+  if(popup){const box=el("div",null,"box group"),grid=el("div",null,"grid"),close=el("button","◀ CLOSE");close.style.cssText="min-height:4vw;font-size:1.4vw;margin-top:.6vw";close.onclick=()=>{popup=null;drawn="";render()};
+    grid.append(...popup.buttons.map(key));box.append(el("h2",popup.title),grid,close);$("groups").className="one";$("groups").replaceChildren(box);
+    $("modes").replaceChildren(...[null,...Object.keys(L.modes),"party","rep"].map(k=>{const b=el("button",k==="rep"?"REP":k==="party"?"PARTY":k?L.modes[k].title:"AUTO",lockMode===k?"on":"");b.onclick=()=>{popup=null;lockMode=k;drawn="";render()};return b}));return}
+  $("groups").className=groups.length===1?"one":"";
+  $("groups").replaceChildren(...groups.map(g=>{const d=el("div",null,"box group"),grid=el("div",null,"grid");grid.append(...g.buttons.map(key));d.append(el("h2",g.title),grid);return d}));
+  $("modes").replaceChildren(...[null,...Object.keys(L.modes),"party","rep"].map(k=>{const b=el("button",k==="rep"?"REP":k==="party"?"PARTY":k?L.modes[k].title:"AUTO",lockMode===k?"on":"");b.onclick=()=>{lockMode=k;drawn="";render()};return b}));
+}
+const rows=(id,list)=>{const sig=JSON.stringify(list),e=$(id);if(e.dataset.s===sig)return;e.dataset.s=sig;   // only touch the page when something changed
+  e.replaceChildren(...list.flatMap(([k,v])=>[el("dt",k),el("dd",v==null||v===""?"—":v)]))};
+const pct=v=>typeof v==="number"?Math.round(v*100)+"%":null;
+
+function render(){
+  if(!data)return;
+  const f=data.frame,a=(f&&f.actor)||{},v=a.vitals||{},auto=detect(f),mode=lockMode||auto||"on_foot";
+  drawButtons(mode);paintState(f);paintCounts(f);
+  if(mode==="party")drawParty();
+  if(mode==="lists")drawLists();
+  if(mode==="rep"){if(reading){if(!$("groups").querySelector(".reppick"))reading.manual?manualPanel():repPanel()}else drawRep()}
+  const vitals=[["Health","health"],["Food","hunger"],["Water","thirst"],["Oxygen","oxygen"]].map(([n,k])=>{
+    const g=v[k],p=f&&g&&g.max?Math.max(0,Math.min(100,100*(Number(g.current)||0)/g.max)):null;return[n,p==null?null:Math.round(p)]});
+  const vsig=JSON.stringify(vitals);
+  if($("vitals").dataset.s!==vsig){$("vitals").dataset.s=vsig;$("vitals").replaceChildren(...vitals.map(([n,p])=>{
+    const d=el("div",null,"vital"+(p!=null&&p<30?" low":"")),t=el("div"),bar=el("div",null,"bar"),i=el("i");
+    t.append(el("span",n),el("b",p==null?"—":p+"%"));i.style.width=(p||0)+"%";bar.append(i);d.append(t,bar);return d}))}
+  const vs=(f&&f.vehicle&&f.vehicle.state)||{},fl=vs.flight||{},st=fl.state||{},ins=fl.instruments||{};
+  const m=data.layout.modes[mode];
+  let title=m?m.title:mode==="rep"?"REPUTATION":mode==="lists"?"FLEET & LISTS":mode==="party"?"PARTY (BETA)":mode;
+  if(mode==="pilot"&&!lockMode&&st.is_landed)title="PILOT SEAT · LANDED";
+  $("mode").textContent=f||lockMode?title:"WAITING";
+  $("sub").textContent=(lockMode?"LOCKED · ":"AUTO · ")+data.link+(data.version?" · v"+data.version:"");
+  const s=data.server||{};
+  let time=null;if(s.joined){const sec=Math.max(0,(Date.now()-Date.parse(s.joined))/1000);time=Math.floor(sec/3600)+"h "+String(Math.floor(sec/60%60)).padStart(2,"0")+"m"}
+  rows("server",[["Region",s.region],["Shard",s.shard],["Address",s.ip?s.ip+":"+s.port:null],["On shard",time],["Build",s.build]]);
+  rows("ship",[["Name",vs.class_name?vs.class_name.replaceAll("_"," "):null],
+    ["Speed",ins.speed!=null?Math.round(ins.speed)+" m/s":null],["H2 / QT fuel",vs.class_name?(pct(ins.hydrogen_fuel||0)+" / "+pct(ins.quantum_fuel||0)):null],
+    ["Gear",st.gear?tail(st.gear).toLowerCase():null]]);
+  paintUpdate(data.update);
+  $("msg").textContent=data.layoutError||(Date.now()<noteUntil?note:"");
+}
+let hiddenUpdate="",updating=false;
+function paintUpdate(u){
+  const box=$("upd"),show=!!u&&u.version!==hiddenUpdate;
+  box.classList.toggle("on",show);if(!show||updating||box.dataset.v===u.version)return;box.dataset.v=u.version;
+  const go=el("button","UPDATE NOW"),later=el("button","LATER");
+  go.onclick=async()=>{updating=true;box.replaceChildren(el("span","Updating..."));const j=await repCall("/update/apply",{});updating=false;delete box.dataset.v;
+    if(j.ok){box.replaceChildren(el("span","Updated to "+j.version+". The panel restarts in a few seconds."));setTimeout(()=>location.reload(),8000)}
+    else box.replaceChildren(el("span",j.error||"Update failed"),later)};
+  later.onclick=()=>{hiddenUpdate=u.version;box.classList.remove("on")};
+  box.replaceChildren(el("b","New version "+u.version),el("div",u.notes||""),go,later);
+}
+function wait(t,s){$("mode").textContent=t;$("sub").textContent=s}
+let lastText="",renderedAt=0,heapAt=0;const born=Date.now();
+function housekeeping(){
+  // Safety valve: a page left up for days must not grow. Report the heap now and then, and start fresh if it balloons or after 6 h.
+  const now=Date.now(),mem=performance.memory?performance.memory.usedJSHeapSize/1048576:0;
+  if(now-heapAt>600000){heapAt=now;fetch(BRIDGE+"/ui/hash?heap="+Math.round(mem)).catch(()=>{})}
+  if(mem>200||now-born>6*3600*1000)location.reload();
+}
+async function poll(){
+  let next=500;
+  try{
+    const ctl=new AbortController(),stop=setTimeout(()=>ctl.abort(),5000);
+    const r=await fetch(BRIDGE+"/state",{headers:{"X-Redline-Key":code()},signal:ctl.signal});
+    if(r.status===403){clearTimeout(stop);wait("PAIR ME","Type the pairing code from the PC window into this widget's settings");next=2000}
+    else{const t=await r.text();clearTimeout(stop);
+      if(t!==lastText||Date.now()-renderedAt>5000){lastText=t;renderedAt=Date.now();data=JSON.parse(t);render()}}
+  }catch(e){lastText="";wait("OFFLINE","Start Double-O Edge on the PC");next=2000}
+  housekeeping();
+  setTimeout(poll,next);
+}
+poll();
+</script></body></html>

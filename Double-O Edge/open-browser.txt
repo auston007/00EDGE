@@ -1,0 +1,1 @@
+This file makes Double-O Edge open the panel in your browser when you start it by hand.
