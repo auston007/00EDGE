@@ -7,6 +7,7 @@ import argparse, urllib.parse, hashlib, hmac, http.cookies, importlib, ipaddress
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import binds
+import contracts
 import keys
 import party
 import rep
@@ -185,10 +186,12 @@ def apply_log_line(line, server):
 
 def log_loop(path):
     pos, server, tail, sess = 0, {}, b"", None
+    contracts.reset()
     while True:
         try:
             if path.stat().st_size < pos:  # game restarted, new log
                 pos, server, tail, sess = 0, {}, b"", None
+                contracts.reset()
             with path.open("rb") as f:
                 f.seek(pos)
                 chunk = f.read()
@@ -200,6 +203,7 @@ def log_loop(path):
                 if sess is None and (at := TS.match(text)):
                     sess = at[1]   # a game session is named after its log's first timestamp
                 rewards.feed(text, sess)
+                contracts.feed(text)
             state["server"] = dict(server)
         except OSError:
             state["server"] = {}
@@ -493,6 +497,10 @@ class Handler(BaseHTTPRequestHandler):
             if not self.paired():
                 return self.send(403, {"error": "forbidden"})
             return self.send(200, {"text": report_text()})
+        if self.path == "/contracts":   # open contracts and how many were finished this game session
+            if not self.paired():
+                return self.send(403, {"error": "forbidden"})
+            return self.send(200, contracts.summary())
         if self.path == "/rewards":   # blueprints and reward items from finished contracts
             if not self.paired():
                 return self.send(403, {"error": "forbidden"})
@@ -530,7 +538,7 @@ class Handler(BaseHTTPRequestHandler):
                 fresh = time.time() - state["frame_at"] < 3
                 out = {"frame": state["frame"] if fresh else None,
                        "link": state["link"] if fresh or state["link"] != "live" else "data paused",
-                       "server": state["server"], "rep": state.get("rep"), "party": state.get("party"), "update": state.get("update"), "version": VERSION, "layout": layout, "layoutError": layout_cache["error"]}
+                       "server": state["server"], "rep": state.get("rep"), "party": state.get("party"), "update": state.get("update"), "whatsnew": state.get("whatsnew"), "version": VERSION, "layout": layout, "layoutError": layout_cache["error"]}
             return self.send(200, out)
         self.send(404, {"error": "not found"})
 
@@ -543,7 +551,7 @@ class Handler(BaseHTTPRequestHandler):
         raw = self.rfile.read(min(size, 1000)) if size <= 1000 else b""
         if size > 1000:
             self.close_connection = True   # too big to be ours: don't try to reuse this connection
-        if not self.paired() or self.path not in ("/press", "/rep/read", "/rep/save", "/rep/manual", "/game/path", "/update/apply", "/report/copy", "/report/send"):
+        if not self.paired() or self.path not in ("/press", "/rep/read", "/rep/save", "/rep/manual", "/game/path", "/update/apply", "/update/check", "/whatsnew/dismiss", "/report/copy", "/report/send"):
             return self.send(403, {"error": "forbidden"})
         try:
             body = json.loads(raw)
@@ -565,6 +573,14 @@ class Handler(BaseHTTPRequestHandler):
                 done = copy_to_clipboard(report_text())
                 dbg("report copy: %s" % ("ok" if done else "clip failed"))
                 return self.send(200, {"ok": done})
+            if self.path == "/update/check":   # "Check for updates" on the panel; this PC only
+                if not self.loopback():
+                    return self.send(403, {"error": "this PC only"})
+                return self.send(200, updater.check_now(state, lock))
+            if self.path == "/whatsnew/dismiss":
+                with lock:
+                    state["whatsnew"] = None
+                return self.send(200, {"ok": True})
             if self.path == "/update/apply":   # the player tapped UPDATE NOW; only from this PC, never from a tablet
                 if not self.loopback():
                     return self.send(403, {"error": "this PC only"})

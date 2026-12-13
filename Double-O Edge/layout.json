@@ -20,9 +20,9 @@
       "view": "lists"
     },
     {
-      "label": "Exit seat",
+      "label": "Contracts",
       "key": "y",
-      "action": "default/pl_exit"
+      "view": "contracts"
     }
   ],
   "modes": {

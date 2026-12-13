@@ -103,8 +103,58 @@ def apply(current=None):
     return {"ok": True, "version": str(info["version"]), "files": len(files)}
 
 
+SEEN = TOP / "app" / ".tmp" / "seen-version.txt"
+
+
+def whats_new():
+    """After an update the helper restarts on the new files. If the version changed since last start, say so once, with the notes."""
+    now = installed()
+    try:
+        before = SEEN.read_text(encoding="utf-8").strip()
+    except OSError:
+        before = None
+    try:
+        SEEN.parent.mkdir(parents=True, exist_ok=True)
+        SEEN.write_text(now, encoding="utf-8")
+    except OSError:
+        pass
+    if before is None or before == now:
+        return None
+    notes = ""
+    try:
+        base = base_url()
+        if base:
+            info = json.loads(fetch(base + "latest.json", 100_000))
+            if str(info.get("version")) == now:
+                notes = str(info.get("notes", ""))[:400]
+    except Exception:
+        pass
+    return {"version": now, "from": before, "notes": notes}
+
+
+def check_now(state, lock):
+    """The player asked: look right now. Returns a small dict for the panel to show."""
+    base = base_url()
+    cur = installed()
+    if not base:
+        return {"ok": False, "current": cur, "error": "Updates are not set up in this copy."}
+    try:
+        found = check(cur)
+    except Exception as e:
+        return {"ok": False, "current": cur, "error": "Could not reach the update server (%s)." % str(e)[:80]}
+    with lock:
+        state["update"] = found
+    return {"ok": True, "current": cur, "latest": found["version"] if found else None}
+
+
 def run(state, lock, current, log=print):
     """Look for a new release at start and then every 30 minutes."""
+    try:
+        note = whats_new()
+        with lock:
+            state["whatsnew"] = note
+    except Exception as e:
+        log("whats-new check failed: %s" % e)
     while True:
         try:
             found = check(installed()) if base_url() else None

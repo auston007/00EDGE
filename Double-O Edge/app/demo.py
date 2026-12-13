@@ -32,12 +32,12 @@ def run(state, lock):
                           "gravity_generators": True, "sensors": ph != 1, "shield_generators": True, "shield_emitters": ph == 0},
                 "flight": {
                     "state": {"is_landed": False, "gear": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED"},
-                    "settings": {"ifcs_coupled": {"enabled": True, "active": True}},
-                    "instruments": {"speed": 214.0, "hydrogen_fuel": 0.71, "quantum_fuel": 0.4, "altitude": 18450.0 + 40 * (t % 10),
+                    "settings": {"ifcs_coupled": {"enabled": True, "active": True}, "ifcs_esp": {"enabled": True, "active": True}, "ifcs_gravity_compensation": {"enabled": True}, "ifcs_g_safe": {"enabled": True, "active": True}, "ifcs_cruise_mode": {"enabled": True}, "ifcs_speed_limiter": {"enabled": True, "active": True}, "ifcs_proximity_assist": {"enabled": True}},
+                    "instruments": {"speed": 214.0, "hydrogen_fuel": 0.11, "quantum_fuel": 0.4, "altitude": 18450.0 + 40 * (t % 10),
                                     "radar_altitude": 4200.0, "vertical_speed_indicator": -3.5, "heading": (t * 9) % 360,
                                     "g_meter": {"current": 1.2, "max": 9.0}, "boost": {"engaged": ph == 2, "output": 0.5, "reserves": 0.8}}}}}
         if role:
-            frame["weapons"] = {"countermeasures": [{"type": "COUNTERMEASURE_TYPE_DECOY", "amount": 12}, {"type": "COUNTERMEASURE_TYPE_NOISE", "amount": 0}]}
+            frame["weapons"] = {"preset_name": "Pilot", "preset_index": 1, "weapons": [{"name": "KLWE_LaserRepeater_S3_6001", "is_powered": True, "ready_to_fire": True, "contained_in_preset": True}, {"name": "BEHR_BallisticCannon_S2_6002", "is_powered": True, "ready_to_fire": False, "contained_in_preset": True}, {"name": "MRCK_S03_Rack_6003", "is_powered": True, "ready_to_fire": True, "contained_in_preset": False}], "countermeasures": [{"type": "COUNTERMEASURE_TYPE_DECOY", "amount": 12}, {"type": "COUNTERMEASURE_TYPE_NOISE", "amount": 0}]}
         with lock:
             state.update(frame=frame, frame_at=time.time(), link="demo data")
         time.sleep(0.2)

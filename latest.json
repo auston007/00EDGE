@@ -1,7 +1,7 @@
 {
-  "version": "1.5.7",
-  "notes": "New Rewards screen (blueprints and reward items from finished contracts) replaces the Comms button.",
-  "zip": "Double-O-Edge-patch-1.5.7.zip",
-  "sha256": "2f630b446055f39cebc1f910633fe63285d238bf38ad2f7b04416026c53f2aca",
+  "version": "1.5.8",
+  "notes": "Contracts screen (replaces Exit seat), alert chips in the header, what's-new banner after updates, check-for-updates button, flight assist lights on SHIP.",
+  "zip": "Double-O-Edge-patch-1.5.8.zip",
+  "sha256": "692f7439a60692cb1e1ad2740ba90c33068fbee46b466a2fb68d3a9469f286c2",
   "layout": true
 }
