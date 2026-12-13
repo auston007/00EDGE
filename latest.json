@@ -1,7 +1,7 @@
 {
-  "version": "1.5.6",
-  "notes": "Fixes rep reading at the start of a faction (Neutral showed as Jr. Contractor). Helper restarts itself after every update.",
-  "zip": "Double-O-Edge-patch-1.5.6.zip",
-  "sha256": "2460007860908edb20db13237736dafc722040ff16446777bc529a9a4047e759",
-  "layout": false
+  "version": "1.5.7",
+  "notes": "New Rewards screen (blueprints and reward items from finished contracts) replaces the Comms button.",
+  "zip": "Double-O-Edge-patch-1.5.7.zip",
+  "sha256": "2f630b446055f39cebc1f910633fe63285d238bf38ad2f7b04416026c53f2aca",
+  "layout": true
 }

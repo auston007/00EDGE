@@ -21,6 +21,7 @@ button:active,button.hit{background:#ff3b45;border-color:#ff3b45}button.on{borde
 .listsbox{display:flex;flex-direction:column;min-height:0}.listsbody{flex:1;display:grid;grid-template-columns:1.2fr 1fr;gap:.8vw;min-height:0}
 .lcol{overflow:auto;min-height:0}.lcol h2{margin:.2vw 0}.lship{border:1px solid #343945;border-radius:.5vw;padding:.5vw;margin:.3vw 0;background:#14171d}.lship.child{margin-left:1.2vw;border-left:.25vw solid #ffb020}
 .lship b{font-size:1.4vw;display:block}.lship small,.litem small{color:#9aa1ad;font-size:1vw}.chip{display:inline-block;font-size:1vw;padding:.1vw .6vw;margin:.2vw .3vw 0 0;border:1px solid #343945;border-radius:2vw;background:#1d2027}.chip.mod{border-color:#ff6a72;color:#ff6a72}.chip small{margin-right:.3vw}
+.rwtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:.6vw;margin:.4vw 0}.rwt{cursor:pointer;border:1px solid #343945;border-radius:.5vw;padding:.6vw;background:#14171d}.rwt.on{border-color:#ffb020;background:#1d2027}.rwt small{display:block;color:#9aa3b2;font-size:.9vw}.rwl .litem{font-size:1.05vw;padding:.15vw 0}.rwl .litem small{font-size:.85vw}.rwl .rwc{display:block;margin:0}.rwt b{font-size:1.9vw;margin-right:.4vw}.rwt b.rwsm{font-size:1.5vw}.rwt div{white-space:nowrap}.rwt span{font-size:.9vw;color:#9aa3b2}
 .lnote{margin:.2vw 0;font-size:1vw;color:#ffb54a}
 .ltabs{display:flex;flex-wrap:wrap;gap:.4vw;margin:.3vw 0}.ltabs button{min-height:2.6vw;font-size:1vw;padding:0 .8vw}.litem{display:flex;gap:.6vw;font-size:1.3vw;padding:.3vw 0;border-bottom:1px solid #232830}.litem small{margin-left:auto;align-self:center}
 .pill{display:flex;align-items:center;justify-content:center;border:1px solid #343945;border-radius:.4vw;background:#1d2027;color:#6c7380;font-size:.9vw;line-height:1.15;min-height:2.4vw;text-align:center;padding:0 .2vw;overflow:hidden;white-space:pre-line}.pill.two{min-height:3vw}
@@ -220,6 +221,34 @@ function drawLists(){
   const note=el("p","VIEW ONLY. To change anything, open the Quartermaster app.","lnote");box.append(note);
   box.append(body,back);g.className="one";g.replaceChildren(box);
 }
+let rw=null,rwAt=0,rwSig="";
+async function loadRewards(){
+  rwAt=Date.now();
+  try{const j=await(await fetch(BRIDGE+"/rewards",{headers:{"X-00Edge-Key":code()}})).json();const sig=JSON.stringify(j);if(sig!==rwSig){rwSig=sig;rw=j;delete $("groups").dataset.rewards}}
+  catch(e){if(!rw){rw={error:"Bridge not running"};delete $("groups").dataset.rewards}}
+  if(lockMode==="rewards")drawRewards();
+}
+let rwSel="all";
+function drawRewards(){
+  if(Date.now()-rwAt>3000)loadRewards();
+  const g=$("groups");if(g.dataset.rewards)return;g.dataset.rewards="1";
+  const box=el("div",null,"box group listsbox"),back=el("button","◀ BACK");back.className="listback";back.onclick=()=>{lockMode=backTo;drawn="";render()};
+  const body=el("div",null,"listsbody");
+  if(!rw||rw.error){body.append(el("p",rw?rw.error:"Loading..."))}
+  else{
+    const left=el("div",null,"lcol"),tiles=el("div",null,"rwtiles"),names={session:"This session",today:"Today",all:"All time"};
+    Object.keys(names).forEach(k=>{const t=el("div",null,"rwt"+(rwSel===k?" on":"")),r1=el("div"),r2=el("div");
+      t.onclick=()=>{rwSel=k;delete g.dataset.rewards;drawRewards()};
+      r1.append(el("b",String(rw[k].bp)),el("span","blueprints"));r2.append(el("b",String(rw[k].rw),"rwsm"),el("span","reward items"));t.append(el("small",names[k]),r1,r2);tiles.append(t)});
+    const w=rw[rwSel],list=(rows,empty)=>{const d=el("div",null,"rwl");d.innerHTML=rows.length?rows.map(([n,c])=>'<div class="litem"><span>'+(c>1?c+"x":"")+"</span><span>"+esc(n)+"</span></div>").join(""):"<p>"+empty+"</p>";return d};
+    left.append(tiles,el("h2",names[rwSel]+": blueprints"),list(w.bps,"No blueprints in this period."),el("h2",names[rwSel]+": reward items"),list(w.rws,"No reward items in this period."));
+    const right=el("div",null,"lcol");right.append(el("h2","Latest · "+names[rwSel].toLowerCase()));
+    const rl=el("div",null,"rwl");const when=ts=>{const d=new Date(ts);return d.toLocaleDateString([],{month:"short",day:"numeric"})+" "+d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})};
+    rl.innerHTML=w.recent.length?w.recent.map(e=>'<div class="litem"><span>'+(e.kind==="bp"?"BP":"+")+"</span><span>"+esc(e.name)+(e.contract?'<small class="rwc">'+esc(e.contract)+"</small>":"")+"</span><small>"+esc(when(e.ts))+"</small></div>").join(""):"<p>Finish a contract and its rewards show up here.</p>";
+    right.append(rl);body.append(left,right);
+  }
+  box.append(el("p","Tap a box for its breakdown. aUEC and reward item names are not in the game log.","lnote"),body,back);g.className="one";g.replaceChildren(box);
+}
 function drawParty(){
   const p=data.party||{members:[],events:[]},sig=JSON.stringify(p).replace(/"since":"[^"]*"/g,"");
   const stamp=Math.floor(Date.now()/30000);if($("groups").dataset.party===sig+stamp)return;$("groups").dataset.party=sig+stamp;
@@ -310,7 +339,7 @@ function drawButtons(mode){
   if(mode!=="rep")reading=null;
   if(popup&&popMode!==(lockMode||"auto")+""&&(lockMode||"auto")!==popMode)popup=null;
   const L=data.layout,sig=mode+JSON.stringify(L)+(popup?popup.title:"");
-  if(sig===drawn)return;drawn=sig;stateBtns=[];countBtns=[];delete $("groups").dataset.rep;delete $("groups").dataset.lists;delete $("groups").dataset.party;delete $("groups").dataset.ship;delete $("groups").dataset.report;
+  if(sig===drawn)return;drawn=sig;stateBtns=[];countBtns=[];delete $("groups").dataset.rep;delete $("groups").dataset.lists;delete $("groups").dataset.party;delete $("groups").dataset.ship;delete $("groups").dataset.report;delete $("groups").dataset.rewards;
   $("fixed").replaceChildren(...L.fixed.map(key));
   const m=L.modes[mode],groups=m?m.groups:[];
   if(popup){const box=el("div",null,"box group"),grid=el("div",null,"grid"),close=el("button","◀ CLOSE");close.style.cssText="min-height:4vw;font-size:1.4vw;margin-top:.6vw";close.onclick=()=>{popup=null;drawn="";render()};
@@ -330,6 +359,7 @@ function render(){
   drawButtons(mode);paintState(f);paintCounts(f);
   if(mode==="party")drawParty();
   if(mode==="lists")drawLists();
+  if(mode==="rewards")drawRewards();
   if(mode==="ship")drawShip(f);
   if(mode==="report")drawReport();
   if(mode==="rep"){if(reading){if(!$("groups").querySelector(".reppick"))reading.manual?manualPanel():repPanel()}else drawRep()}
@@ -341,7 +371,7 @@ function render(){
     t.append(el("span",n),el("b",p==null?"—":p+"%"));i.style.width=(p||0)+"%";bar.append(i);d.append(t,bar);return d}))}
   const vs=(f&&f.vehicle&&f.vehicle.state)||{},fl=vs.flight||{},st=fl.state||{},ins=fl.instruments||{};
   const m=data.layout.modes[mode];
-  let title=m?m.title:mode==="rep"?"REPUTATION":mode==="lists"?"QUARTERMASTER":mode==="ship"?"SHIP SYSTEMS":mode==="report"?"REPORT AN ISSUE":mode==="party"?"PARTY (BETA)":mode;
+  let title=m?m.title:mode==="rep"?"REPUTATION":mode==="lists"?"QUARTERMASTER":mode==="rewards"?"CONTRACT REWARDS":mode==="ship"?"SHIP SYSTEMS":mode==="report"?"REPORT AN ISSUE":mode==="party"?"PARTY (BETA)":mode;
   if(mode==="pilot"&&!lockMode&&st.is_landed)title="PILOT SEAT · LANDED";
   $("mode").textContent=f||lockMode?title:"WAITING";
   $("sub").textContent=(lockMode?"LOCKED · ":"AUTO · ")+data.link+(data.version?" · v"+data.version:"");

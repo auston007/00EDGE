@@ -10,6 +10,7 @@ import binds
 import keys
 import party
 import rep
+import rewards
 import updater
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -183,18 +184,22 @@ def apply_log_line(line, server):
 
 
 def log_loop(path):
-    pos, server, tail = 0, {}, b""
+    pos, server, tail, sess = 0, {}, b"", None
     while True:
         try:
             if path.stat().st_size < pos:  # game restarted, new log
-                pos, server, tail = 0, {}, b""
+                pos, server, tail, sess = 0, {}, b"", None
             with path.open("rb") as f:
                 f.seek(pos)
                 chunk = f.read()
                 pos = f.tell()
             *lines, tail = (tail + chunk).split(b"\n")
             for line in lines:
-                apply_log_line(line.decode("utf-8", "replace"), server)
+                text = line.decode("utf-8", "replace")
+                apply_log_line(text, server)
+                if sess is None and (at := TS.match(text)):
+                    sess = at[1]   # a game session is named after its log's first timestamp
+                rewards.feed(text, sess)
             state["server"] = dict(server)
         except OSError:
             state["server"] = {}
@@ -488,6 +493,10 @@ class Handler(BaseHTTPRequestHandler):
             if not self.paired():
                 return self.send(403, {"error": "forbidden"})
             return self.send(200, {"text": report_text()})
+        if self.path == "/rewards":   # blueprints and reward items from finished contracts
+            if not self.paired():
+                return self.send(403, {"error": "forbidden"})
+            return self.send(200, rewards.summary())
         if self.path == "/fleet":   # Quartermaster's fleet and lists, for the Lists screen
             if not self.paired():
                 return self.send(403, {"error": "forbidden"})
@@ -680,6 +689,7 @@ def main():
     ap.add_argument("--log", help="path to Game.log")
     ap.add_argument("--demo", action="store_true", help="fake data, no game needed, no keys sent")
     a = ap.parse_args()
+    rewards.load()   # before anything starts feeding it
     if a.demo:
         import demo
         keys.DRY_RUN = True
@@ -697,6 +707,7 @@ def main():
             actionmaps["path"] = log.parent / "user/client/0/Profiles/default/actionmaps.xml"
             threading.Thread(target=rep.run, args=(state, log), daemon=True).start()
             threading.Thread(target=party.run, args=(state, log), daemon=True).start()
+            threading.Thread(target=rewards.seed, args=(log.parent,), daemon=True).start()
             threading.Thread(target=log_loop, args=(log,), daemon=True).start()
         else:
             print("Could not find Star Citizen. Set SC_DIR to your StarCitizen folder.")

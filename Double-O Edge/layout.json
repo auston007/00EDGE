@@ -10,9 +10,9 @@
       ]
     },
     {
-      "label": "Comms",
+      "label": "Rewards",
       "key": "f11",
-      "action": "default/toggle_contact"
+      "view": "rewards"
     },
     {
       "label": "Quartermaster",
