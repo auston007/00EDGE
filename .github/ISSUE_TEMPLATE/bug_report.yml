@@ -1,0 +1,33 @@
+name: Something is broken
+description: A bug, an error, or something that does not work
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown at the top of the panel, like v1.5.4
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where are you using it?
+      options:
+        - Xeneon Edge
+        - Web browser
+        - Tablet or phone
+        - Not sure
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log (optional)
+      description: If it is a start-up problem, paste the last lines of %LOCALAPPDATA%\Double-O Edge\helper.log (press Win+R and paste that path).
+      render: text

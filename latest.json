@@ -1,7 +1,7 @@
 {
-  "version": "1.5.3",
-  "notes": "New SHIP screen: flight numbers, power on/off, warning lights, lights and doors. The LISTS button is now QUARTERMASTER (view only).",
-  "zip": "Double-O-Edge-patch-1.5.3.zip",
-  "sha256": "81376c84db1f4046fae01bd46eac9cc4588094f1aaebb2f80e02e90447f04b1b",
-  "layout": true
+  "version": "1.5.4",
+  "notes": "SHIP and REPORT ISSUE screens, first-run setup wizard, feedback form",
+  "zip": "Double-O-Edge-patch-1.5.4.zip",
+  "sha256": "2c34db0ee60f9a737ef2ec8186880ac28bf0a2cb0510a49248f13727deb4dbcf",
+  "layout": false
 }

@@ -78,4 +78,11 @@ If Not silent And fso.FileExists(here & "\open-browser.txt") Then
   sh.Run "http://127.0.0.1:8777/", 1, False
 End If
 
+' 6. First install: ask what to set up (Xeneon Edge, browser, Quartermaster, tablet). Run again any time from "Set up Double-O Edge.vbs".
+If Not silent And Not fso.FileExists(here & "\setup-done.txt") And fso.FileExists(here & "\Set up Double-O Edge.vbs") Then
+  fso.CreateTextFile(here & "\setup-done.txt", True).Close
+  sh.Run "wscript.exe " & Q & here & "\Set up Double-O Edge.vbs" & Q & " first", 1, True
+  WScript.Quit
+End If
+
 If Not silent Then sh.Popup "Double-O Edge is running in the background.", 3, "Double-O Edge", 64

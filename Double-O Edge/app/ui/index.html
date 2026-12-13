@@ -27,6 +27,7 @@ button:active,button.hit{background:#ff3b45;border-color:#ff3b45}button.on{borde
 .pill.on{border-color:#37c978;background:#16291f;color:#7ff0ae}.pill.minor{border-color:#e0a82e;background:#2b2412;color:#ffd166}.pill.major{border-color:#ff3b45;background:#2d1517;color:#ff8a90}
 .pill.flash{animation:blink 1s steps(2,start) infinite}@keyframes blink{50%{opacity:.35}}
 .pgrid{display:grid;gap:.4vw}.shipdl dd{font-size:1.35vw;font-weight:600}.shipdl{font-size:1vw;gap:.35vw .8vw;align-content:start}.shipbox{overflow:hidden}.shipbox h3{font-size:.85vw;color:#9aa1ad;margin:.5vw 0 .3vw;font-weight:600;letter-spacing:.06em}
+.rptpre{flex:1;min-height:0;overflow:auto;margin:0;font:inherit;font-size:.8vw;line-height:1.35;white-space:pre-wrap;word-break:break-word;color:#c9ced8;user-select:text;touch-action:pan-y}.rptbtn{min-height:4vw;font-size:1.5vw;margin:.5vw 0}.rptmsg{font-size:1.05vw;color:#7ff0ae;min-height:1.4vw}.rptp{font-size:.85vw;line-height:1.3;color:#c9ced8;margin:.3vw 0}
 .listback{min-height:4vw;font-size:1.4vw;margin-top:.6vw}
 #fixed{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:.5vw;min-height:0}
 #panel{flex:1;min-height:0}
@@ -274,19 +275,50 @@ function drawShip(f){
   setT(R.locks,dr?(String(dr.lock_state||"").includes("UNLOCKED")?"unlocked":String(dr.lock_state||"").includes("LOCKED")?"LOCKED":"—"):"—");
   setT(R.vtol,vs?(depl(st.vtol)||"n/a"):"—");setT(R.trans,vs?(depl(st.transformation)||"n/a"):"—");
 }
+
+// ---------- Report a problem: version, link status and recent errors, ready to paste into a bug report ----------
+let reportText="",reportAt=0,reportMsg="";
+async function loadReport(){
+  reportAt=Date.now();
+  try{const j=await(await fetch(BRIDGE+"/report",{headers:{"X-00Edge-Key":code()}})).json();reportText=j.text||j.error||""}
+  catch(e){reportText="Could not read the details: the helper is not reachable."}
+  delete $("groups").dataset.report;if(lockMode==="report")drawReport();
+}
+async function copyReport(){
+  // On this PC the helper opens the feedback form with the details filled in (the page makes no clipboard or window call).
+  // From a tablet the helper hands back the link and the page opens it.
+  reportMsg="Opening the form...";delete $("groups").dataset.report;if(lockMode==="report")drawReport();
+  const j=await repCall("/report/send",{});
+  if(j.ok)reportMsg=j.cut?"Form opened. Some details were too long, so the full text is also copied: paste it into the form.":"Form opened on this PC. Add what happened, then Submit.";
+  else if(j.tablet&&j.url){try{window.open(j.url,"_blank");reportMsg="Form opened. Add what happened, then Submit."}catch(e){reportMsg="Could not open the form here."}}
+  else reportMsg=j.error||"Could not open the form. Use the Send feedback shortcut instead.";
+  delete $("groups").dataset.report;if(lockMode==="report")drawReport();
+}
+function drawReport(){
+  const g=$("groups");
+  if(!reportText||Date.now()-reportAt>20000)loadReport();
+  if(g.dataset.report)return;g.dataset.report="1";
+  const a=el("div",null,"box group"),b=el("div",null,"box group");a.style.flex=".8";b.style.flex="1.4";
+  a.append(el("h2","Report an issue"),el("p","Tap the button. The feedback form opens with the version, game link and recent errors already filled in (no names, addresses or pairing code). Add what happened, then Submit.",
+    "rptp"));
+  const c=el("button","OPEN REPORT FORM","rptbtn");c.onclick=copyReport;
+  a.append(c,el("div",reportMsg,"rptmsg"),el("p","The details shown on the right are what gets filled in.","rptp"));
+  const pre=el("pre",reportText||"Loading...","rptpre");b.append(el("h2","Details"),pre);
+  g.className="";g.replaceChildren(a,b);
+}
 function drawButtons(mode){
   if(mode!=="rep")reading=null;
   if(popup&&popMode!==(lockMode||"auto")+""&&(lockMode||"auto")!==popMode)popup=null;
   const L=data.layout,sig=mode+JSON.stringify(L)+(popup?popup.title:"");
-  if(sig===drawn)return;drawn=sig;stateBtns=[];countBtns=[];delete $("groups").dataset.rep;delete $("groups").dataset.lists;delete $("groups").dataset.party;delete $("groups").dataset.ship;
+  if(sig===drawn)return;drawn=sig;stateBtns=[];countBtns=[];delete $("groups").dataset.rep;delete $("groups").dataset.lists;delete $("groups").dataset.party;delete $("groups").dataset.ship;delete $("groups").dataset.report;
   $("fixed").replaceChildren(...L.fixed.map(key));
   const m=L.modes[mode],groups=m?m.groups:[];
   if(popup){const box=el("div",null,"box group"),grid=el("div",null,"grid"),close=el("button","◀ CLOSE");close.style.cssText="min-height:4vw;font-size:1.4vw;margin-top:.6vw";close.onclick=()=>{popup=null;drawn="";render()};
     grid.append(...popup.buttons.map(key));box.append(el("h2",popup.title),grid,close);$("groups").className="one";$("groups").replaceChildren(box);
-    $("modes").replaceChildren(...[null,...Object.keys(L.modes),"ship","party","rep"].map(k=>{const b=el("button",k==="rep"?"REP":k==="party"?"PARTY":k==="ship"?"SHIP":k?L.modes[k].title:"AUTO",lockMode===k?"on":"");b.onclick=()=>{popup=null;lockMode=k;drawn="";render()};return b}));return}
+    $("modes").replaceChildren(...[null,...Object.keys(L.modes),"ship","party","rep","report"].map(k=>{const b=el("button",k==="rep"?"REP":k==="party"?"PARTY":k==="ship"?"SHIP":k==="report"?"REPORT ISSUE":k?L.modes[k].title:"AUTO",lockMode===k?"on":"");b.onclick=()=>{popup=null;lockMode=k;drawn="";render()};return b}));return}
   $("groups").className=groups.length===1?"one":"";
   $("groups").replaceChildren(...groups.map(g=>{const d=el("div",null,"box group"),grid=el("div",null,"grid");grid.append(...g.buttons.map(key));d.append(el("h2",g.title),grid);return d}));
-  $("modes").replaceChildren(...[null,...Object.keys(L.modes),"ship","party","rep"].map(k=>{const b=el("button",k==="rep"?"REP":k==="party"?"PARTY":k==="ship"?"SHIP":k?L.modes[k].title:"AUTO",lockMode===k?"on":"");b.onclick=()=>{lockMode=k;drawn="";render()};return b}));
+  $("modes").replaceChildren(...[null,...Object.keys(L.modes),"ship","party","rep","report"].map(k=>{const b=el("button",k==="rep"?"REP":k==="party"?"PARTY":k==="ship"?"SHIP":k==="report"?"REPORT ISSUE":k?L.modes[k].title:"AUTO",lockMode===k?"on":"");b.onclick=()=>{lockMode=k;drawn="";render()};return b}));
 }
 const rows=(id,list)=>{const sig=JSON.stringify(list),e=$(id);if(e.dataset.s===sig)return;e.dataset.s=sig;   // only touch the page when something changed
   e.replaceChildren(...list.flatMap(([k,v])=>[el("dt",k),el("dd",v==null||v===""?"—":v)]))};
@@ -299,6 +331,7 @@ function render(){
   if(mode==="party")drawParty();
   if(mode==="lists")drawLists();
   if(mode==="ship")drawShip(f);
+  if(mode==="report")drawReport();
   if(mode==="rep"){if(reading){if(!$("groups").querySelector(".reppick"))reading.manual?manualPanel():repPanel()}else drawRep()}
   const vitals=[["Health","health"],["Food","hunger"],["Water","thirst"],["Oxygen","oxygen"]].map(([n,k])=>{
     const g=v[k],p=f&&g&&g.max?Math.max(0,Math.min(100,100*(Number(g.current)||0)/g.max)):null;return[n,p==null?null:Math.round(p)]});
@@ -308,7 +341,7 @@ function render(){
     t.append(el("span",n),el("b",p==null?"—":p+"%"));i.style.width=(p||0)+"%";bar.append(i);d.append(t,bar);return d}))}
   const vs=(f&&f.vehicle&&f.vehicle.state)||{},fl=vs.flight||{},st=fl.state||{},ins=fl.instruments||{};
   const m=data.layout.modes[mode];
-  let title=m?m.title:mode==="rep"?"REPUTATION":mode==="lists"?"QUARTERMASTER":mode==="ship"?"SHIP SYSTEMS":mode==="party"?"PARTY (BETA)":mode;
+  let title=m?m.title:mode==="rep"?"REPUTATION":mode==="lists"?"QUARTERMASTER":mode==="ship"?"SHIP SYSTEMS":mode==="report"?"REPORT AN ISSUE":mode==="party"?"PARTY (BETA)":mode;
   if(mode==="pilot"&&!lockMode&&st.is_landed)title="PILOT SEAT · LANDED";
   $("mode").textContent=f||lockMode?title:"WAITING";
   $("sub").textContent=(lockMode?"LOCKED · ":"AUTO · ")+data.link+(data.version?" · v"+data.version:"");

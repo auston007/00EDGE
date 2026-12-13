@@ -3,7 +3,7 @@
 Listens on 127.0.0.1 only. Keys come only from layout.json; the page can send a button id, never a key,
 and every request needs the pairing code.
 """
-import argparse, hashlib, hmac, http.cookies, importlib, ipaddress, json, math, pathlib, re, secrets, socket, subprocess, sys, threading, time
+import argparse, urllib.parse, hashlib, hmac, http.cookies, importlib, ipaddress, json, math, os, pathlib, platform, re, secrets, socket, subprocess, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import binds
@@ -280,6 +280,95 @@ def fleet_data():
         return {"error": "Can't read edge-data.js: %s" % e}
 
 
+
+# ---------- "Report a problem": a plain-text summary the player can paste into a bug report ----------
+def report_text():
+    """Version, link status and recent errors, with names, addresses and the pairing code removed."""
+    with lock:
+        link, srv, rp, pt, up = state.get("link"), dict(state.get("server") or {}), state.get("rep") or {}, state.get("party") or {}, state.get("update")
+        fr = state.get("frame")
+        fresh = time.time() - state["frame_at"] < 3
+    lines = ["Double-O Edge problem report", "Version: " + VERSION, "Windows: " + platform.platform() + " | Python " + platform.python_version(),
+             "Game link: " + str(link) + (" (data flowing)" if fresh and fr else " (no data right now)"),
+             "Frame sections: " + (", ".join(sorted(fr.keys())) if fr and fresh else "none"),
+             "Server: region %s, shard %s, build %s" % (srv.get("region") or "-", srv.get("shard") or "-", srv.get("build") or "-")]
+    if rp:
+        lines.append("Rep: " + str(rp.get("status") or "ok") + (" | " + str(rp.get("diag")) if rp.get("diag") else ""))
+    if pt.get("error"):
+        lines.append("Party reader: " + str(pt["error"]))
+    if up:
+        lines.append("Update waiting: " + str(up.get("version")))
+    if layout_cache.get("error"):
+        lines.append("Layout problem: " + str(layout_cache["error"]))
+    def tail(path, n, keep=None):
+        try:
+            rows = pathlib.Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            return []
+        if keep:
+            rows = [r for r in rows if re.search(keep, r, re.I)]
+        return rows[-n:]
+    local = os.environ.get("LOCALAPPDATA")
+    hl = tail(pathlib.Path(local) / "Double-O Edge" / "helper.log", 14) if local else []
+    if not any(re.search(r"traceback|error|exception|no module", r, re.I) for r in hl):
+        hl = []   # only the pairing banner: nothing worth sending
+    dl = tail(_DBG, 12, r"error|traceback|crash|exception|problem|failed|no game data|setup|restarting: (?!code changed)")
+    if hl:
+        lines += ["", "helper.log (last lines):"] + hl
+    lines += ["", "debug.log (recent problems):"] + (dl or ["none"])
+    text = "\n".join(lines).replace("\u00b7", "-")
+    try:
+        code = PAIR.read_text(encoding="utf-8").strip()
+        if code:
+            text = text.replace(code, "<code>")
+    except OSError:
+        pass
+    text = re.sub(r"(?i)([A-Z]:\\Users\\)[^\\/\r\n]+", r"\1<user>", text)
+    text = re.sub(r"\b(?!127\.)\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b", "x.x.x.x", text)
+    return text[:6000]
+
+
+FEEDBACK_FORM = "https://docs.google.com/forms/d/e/1FAIpQLScptMkL9KRGqfry936ZU6EofOiuRX32dqJbvJx3BupddJrVMQ/viewform"
+
+
+def report_form_url():
+    """The feedback form with the report already typed into it. Returns (url, was_cut_short). Kept under ~1900 chars: Windows refuses longer links."""
+    full = report_text()
+    body = full.split("\n", 1)[1] if "\n" in full else full
+    n = len(body)
+    q = urllib.parse.quote_plus
+    while True:
+        txt = "What went wrong (type here):\n\n---- details, added automatically ----\n" + body[:n]
+        url = (FEEDBACK_FORM + "?usp=pp_url&entry.61801074=" + q("Something is broken") + "&entry.1440803136=" + q(VERSION)
+               + "&entry.829713645=" + q(txt))
+        if len(url) <= 1900 or n < 200:
+            return url, n < len(body)
+        n -= 100
+
+
+def open_link(url):
+    try:
+        if os.name == "nt":
+            os.startfile(url)
+        else:
+            import webbrowser
+            webbrowser.open(url)
+        return True
+    except Exception as e:
+        dbg("open link failed: %s" % e)
+        return False
+
+
+def copy_to_clipboard(text):
+    if os.name != "nt":
+        return False
+    try:
+        subprocess.run(["clip"], input=text.encode("ascii", "replace"), check=True, timeout=5, creationflags=0x08000000)
+        return True
+    except Exception:
+        return False
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"   # reuse one connection instead of opening thousands a day
     timeout = 20                    # an idle connection frees its thread after 20 s
@@ -395,6 +484,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, {"tracks": rep.catalog()})
             except Exception as e:
                 return self.send(200, {"tracks": [], "error": str(e)})
+        if self.path == "/report":   # the Report a problem screen
+            if not self.paired():
+                return self.send(403, {"error": "forbidden"})
+            return self.send(200, {"text": report_text()})
         if self.path == "/fleet":   # Quartermaster's fleet and lists, for the Lists screen
             if not self.paired():
                 return self.send(403, {"error": "forbidden"})
@@ -441,12 +534,28 @@ class Handler(BaseHTTPRequestHandler):
         raw = self.rfile.read(min(size, 1000)) if size <= 1000 else b""
         if size > 1000:
             self.close_connection = True   # too big to be ours: don't try to reuse this connection
-        if not self.paired() or self.path not in ("/press", "/rep/read", "/rep/save", "/rep/manual", "/game/path", "/update/apply"):
+        if not self.paired() or self.path not in ("/press", "/rep/read", "/rep/save", "/rep/manual", "/game/path", "/update/apply", "/report/copy", "/report/send"):
             return self.send(403, {"error": "forbidden"})
         try:
             body = json.loads(raw)
             if self.path == "/rep/manual":   # a rank the player typed in, for when the screen reader or the logs can't help
                 return self.send(200, rep.manual_set(str(body["faction"]), str(body["scope"]), str(body["rank"]), int(body.get("pct", 0))))
+            if self.path == "/report/send":   # open the feedback form with the report filled in
+                url, cut = report_form_url()
+                if not self.loopback():   # a tablet opens the form itself
+                    dbg("report send: from another device")
+                    return self.send(200, {"ok": False, "tablet": True, "url": url})
+                copy_to_clipboard(report_text())   # backup: the full text is on the clipboard too
+                done = open_link(url)
+                dbg("report send: %s" % ("ok" if done else "could not open"))
+                return self.send(200, {"ok": done, "cut": cut})
+            if self.path == "/report/copy":   # copy the report to this PC's clipboard (not a tablet's)
+                if not self.loopback():
+                    dbg("report copy: from another device")
+                    return self.send(200, {"ok": False, "tablet": True})
+                done = copy_to_clipboard(report_text())
+                dbg("report copy: %s" % ("ok" if done else "clip failed"))
+                return self.send(200, {"ok": done})
             if self.path == "/update/apply":   # the player tapped UPDATE NOW; only from this PC, never from a tablet
                 if not self.loopback():
                     return self.send(403, {"error": "this PC only"})

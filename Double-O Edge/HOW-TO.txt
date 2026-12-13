@@ -1,5 +1,25 @@
 DOUBLE-O EDGE: HOW TO
 
+QUICK START (5 steps)
+   1. Install Python from python.org (3.12 or newer). On the first screen tick "Add python.exe to PATH".
+   2. Unzip this folder somewhere permanent, like Documents. Do not run it from inside the zip.
+   3. Double-click "Double-O Edge.vbs". A window installs what it needs (a minute or two).
+   4. Answer the questions that pop up: Xeneon Edge, web browser, Quartermaster, tablet. Say No to
+      anything you do not need. It copies your pairing code for you, so you can just paste it.
+   5. Restart your PC (or sign out and back in), then start Star Citizen. Done. After this it starts
+      by itself every time you sign in.
+
+DOING IT LATER
+   Skipped something, or changed your mind? Double-click "Set up Double-O Edge.vbs" in this folder.
+   It asks the same questions again and sets up whatever you choose. Or do one part by hand:
+   - Xeneon Edge: double-click "double-o-edge.icuewidget", then paste the code from app\pair.txt
+     into the widget's "Pairing code" setting in iCUE (section 2 below).
+   - Browser: double-click "Double-O Edge (browser).url" (section 2b).
+   - Quartermaster: open Quartermaster\quartermaster.html (section 5b).
+   - Tablet or phone: double-click "Enable tablet access.vbs" (section 5).
+
+The long version of each step follows.
+
 1. INSTALL (once)
    a. Install Python 3.12 or newer from python.org. Tick "Add python.exe to PATH".
    b. Unzip this folder somewhere permanent, like Documents. Do not run it from inside the zip.
@@ -82,9 +102,10 @@ DOUBLE-O EDGE: HOW TO
    buttons, so keep the code private and leave this off on shared Wi-Fi.
 
 6. UPDATING
-   Unzip the new version over the old folder (replace files), then double-click
-   "Double-O Edge.vbs" once to restart it. Your own settings (rep_set.json, game-folder.txt,
-   lan-on.txt) are kept. The version number is on the browser page and on the REP tab.
+   When a new version is ready, a green box appears at the top of the panel. Tap UPDATE NOW. It
+   installs, restarts by itself and keeps your settings and reputation numbers. Nothing updates
+   unless you tap it. (If the box never appears, download the repository again and copy the new
+   files over the old folder, then double-click "Double-O Edge.vbs" once.)
 
 7. IF SOMETHING IS WRONG
    - Panel says WAITING: you must be loaded into a server. If it never changes, restart the PC (or
@@ -102,3 +123,9 @@ DOUBLE-O EDGE: HOW TO
 8. PRIVACY
    Nothing leaves your PC, apart from downloading public reputation data and add-ons. Your pairing
    code is in app\pair.txt and is made on your own PC. It is not in the zip.
+
+9. FEEDBACK
+   Found a bug, have an idea, or stuck on something? Double-click "Send feedback.url" in this
+   folder. It opens a short form, no account needed. If you have a GitHub account you can also
+   post at https://github.com/auston007/00EDGE/issues/new/choose . Please say which version you have
+   (shown at the top of the panel). On the panel, the REPORT button copies the details to paste in.

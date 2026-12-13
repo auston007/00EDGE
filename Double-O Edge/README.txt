@@ -31,6 +31,8 @@ HOW-TO.txt           step by step: install, daily use, tablet, reputation, fixin
 double-o-edge.icuewidget   the Xeneon Edge widget. Double-click it to import it into iCUE, then type
                      your pairing code (in app\pair.txt) into its settings. HOW-TO.txt step 2.
 Double-O Edge.vbs    the one launcher. Double-click to start it, or to restart it.
+Set up Double-O Edge.vbs   asks what you want (Xeneon Edge, browser, Quartermaster, tablet) and sets it up.
+                     Runs by itself after the first install; double-click it any time to do more.
 Double-O Edge (browser).url   opens the panel in your browser
 Enable tablet access.vbs / Disable tablet access.vbs
 Quartermaster\       the fleet and shopping-list planner (the QUARTERMASTER button on the panel shows it). HOW-TO.txt 5b.

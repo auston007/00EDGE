@@ -1,0 +1,20 @@
+name: Notify Discord
+on:
+  issues:
+    types: [opened]
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send the new issue to Discord
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          TITLE: ${{ github.event.issue.title }}
+          URL: ${{ github.event.issue.html_url }}
+          WHO: ${{ github.event.issue.user.login }}
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then echo "No Discord webhook set, skipping."; exit 0; fi
+          jq -n --arg title "$TITLE" --arg url "$URL" --arg who "$WHO" --arg body "${BODY:0:1800}" \
+            '{username:"Double-O Edge feedback", embeds:[{title:("New GitHub issue: " + $title), url:$url, description:$body, color:5793266, footer:{text:("from GitHub, by " + $who)}}]}' > payload.json
+          curl -sS -H "Content-Type: application/json" -d @payload.json "$WEBHOOK"
