@@ -9,15 +9,16 @@ from sctel import schema
 
 NAMES = schema.LOCAL / "names.json"
 STAMP = re.compile(rb"^<(\d{4}-\d\d-\d\dT[\d:.]+Z)>")
-MARKER = re.compile(rb"CPartyMarkerComponent \w+> (Streamed in|Streaming out) party marker id \d+\. TrackedEntityId: (20\d{9,11})")
-JOINED = re.compile(rb"<PlayerJoined>.*?mission_id ([0-9a-f-]+) - player_id (20\d+)")
-LEFT = re.compile(rb"<PlayerLeft>.*?mission_id ([0-9a-f-]+) - player_id (20\d+)")
+MARKER = re.compile(rb"CPartyMarkerComponent \w+> (Streamed in|Streaming out) party marker id \d+\. TrackedEntityId: (2\d{10,11})")
+JOINED = re.compile(rb"<PlayerJoined>.*?mission_id ([0-9a-f-]+) - player_id (2\d{10,11})")
+LEFT = re.compile(rb"<PlayerLeft>.*?mission_id ([0-9a-f-]+) - player_id (2\d{10,11})")
 ENDED = re.compile(rb"<EndMission>.*?MissionId\[([0-9a-f-]+)\]")
-NAME1 = re.compile(rb"\[([A-Za-z][A-Za-z0-9_-]{2,30})\]\[(20\d{9,11})\]")
-NAME2 = re.compile(rb"ENTITY ATTACHMENT id = (20\d+) name = (\S+) to unblock removal of parent id = (\d+) name = (\S+)")
-NAME3 = re.compile(rb"'([A-Za-z][A-Za-z0-9_-]{2,30})' \[(20\d{9,11})\]")
-ME = re.compile(rb"playerId\[(20\d{9,11})\]|Client (20\d{9,11}) accept invitation")
-CHAR = re.compile(rb"AccountLoginCharacterStatus_Character> .*?geid (20\d+) .*? - name (\S+) - state STATE_CURRENT")
+NAME1 = re.compile(rb"\[([A-Za-z][A-Za-z0-9_-]{2,30})\]\[(2\d{10,11})\]")
+NAME2 = re.compile(rb"ENTITY ATTACHMENT id = (2\d{10,11}) name = (\S+) to unblock removal of parent id = (\d+) name = (\S+)")
+NAME4 = re.compile(rb"(?:child|parent) id = (2\d{10,11}) name = ([A-Za-z][A-Za-z0-9_-]{2,30})(?:\s|$)")
+NAME3 = re.compile(rb"'([A-Za-z][A-Za-z0-9_-]{2,30})' \[(2\d{10,11})\]")
+ME = re.compile(rb"playerId\[(2\d{10,11})\]|Client (2\d{10,11}) accept invitation")
+CHAR = re.compile(rb"AccountLoginCharacterStatus_Character> .*?geid (2\d{10,11}) .*? - name (\S+) - state STATE_CURRENT")
 NOTE = re.compile(rb'Added notification "(.*)$')
 TEXT = re.compile(rb'^<[^>]+> (.*?): " \[\d+\]')
 
@@ -27,9 +28,12 @@ def _names_from(line, names):
         names[m[2].decode()] = m[1].decode()
     for m in NAME3.finditer(line):
         names[m[2].decode()] = m[1].decode()
+    for m in NAME4.finditer(line):
+        if not re.search(rb"_\d{6,}", m[2]):
+            names[m[1].decode()] = m[2].decode()
     if (m := NAME2.search(line)):
         for pid, nm in ((m[1], m[2]), (m[3], m[4])):
-            if pid.startswith(b"20") and not re.search(rb"_\d{6,}", nm):
+            if pid.startswith(b"2") and not re.search(rb"_\d{6,}", nm):
                 names[pid.decode()] = nm.decode()
 
 
@@ -46,6 +50,7 @@ class Party:
         self.me = None
         self.markers = {}                 # player id -> [here?, time]
         self.missions = collections.defaultdict(set)   # mission id -> other players on it
+        self.ever = collections.defaultdict(set)       # mission id -> everyone who joined it, kept after it ends
         self.events = collections.deque(maxlen=14)
         self.leader = None
         self.pending = None               # notification header waiting for its text line
@@ -71,6 +76,7 @@ class Party:
             self.markers[m[2].decode()] = [m[1] == b"Streamed in", t]
         elif b"<PlayerJoined>" in line and (m := JOINED.search(line)):
             self.missions[m[1].decode()].add(m[2].decode())
+            self.ever[m[1].decode()].add(m[2].decode())
             self.event(t, "mission", m[2].decode(), "joined your mission")
         elif b"<PlayerLeft>" in line and (m := LEFT.search(line)):
             self.missions[m[1].decode()].discard(m[2].decode())
@@ -118,7 +124,8 @@ class Party:
         events = [dict(e, text=(nm(e["who"]) + " " + e["text"]) if e.get("who") else e["text"]) for e in self.events]
         return {"me": nm(self.me) if self.me else None, "leader": self.leader, "inParty": self.in_party,
                 "members": sorted(rows.values(), key=lambda r: (order[r["state"]], r["name"].lower())),
-                "events": events[::-1][:8]}
+                "events": events[::-1][:8],
+                "crew": {mid: sorted(nm(p) for p in ms if p != self.me) for mid, ms in self.ever.items() if ms}}
 
 
 def read_more(party, path):
@@ -142,7 +149,7 @@ def run(state, log):
             if old.stat().st_size < 40_000_000:
                 with old.open("rb") as f:
                     for line in f:
-                        if b"[20" in line or b"id = 20" in line:
+                        if b"[2" in line or b"id = 2" in line:
                             _names_from(line, party.names)
     except OSError:
         pass

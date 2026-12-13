@@ -1,3 +1,5 @@
-Button rows: AUTO is now a big button, mode buttons are a small row on top
-REP page shows just the contract total
-Patch notes like this one now show after every update
+Rewards and Contracts buttons swapped
+Contracts: crew list and shared flag, party mates now show real names
+New RECAP screen (button on Rewards) with session time, contracts, rewards and deaths
+New REP HISTORY graph (chart button on REP)
+New alert chips: contract done, new contract, new objective, new shard, taking hits

@@ -10,9 +10,9 @@
       ]
     },
     {
-      "label": "Rewards",
-      "key": "f11",
-      "view": "rewards"
+      "label": "Contracts",
+      "key": "y",
+      "view": "contracts"
     },
     {
       "label": "Quartermaster",
@@ -20,9 +20,9 @@
       "view": "lists"
     },
     {
-      "label": "Contracts",
-      "key": "y",
-      "view": "contracts"
+      "label": "Rewards",
+      "key": "f11",
+      "view": "rewards"
     }
   ],
   "modes": {

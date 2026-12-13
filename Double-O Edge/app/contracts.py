@@ -43,6 +43,7 @@ def reset():
         objs.clear()
         shared.clear()
         defs.clear()
+        crew_seen.clear()
         for k in counts:
             counts[k] = 0
         pending = None
@@ -109,7 +110,7 @@ def feed(line):
             key = "completed" if state == "COMPLETED" else "failed" if state == "FAILED" else "ended"
             counts[key] += 1
             c_ = cur or {}
-            recent.append({"title": c_.get("title") or "Contract", "state": key, "ts": ts, "rep": c_.get("rep"), "bp": c_.get("bp"), "since": c_.get("since"), "objective": c_.get("objective"), "shared": bool(c_.get("shared")), "defid": c_.get("defid")})
+            recent.append({"id": m[1], "title": c_.get("title") or "Contract", "state": key, "ts": ts, "rep": c_.get("rep"), "bp": c_.get("bp"), "since": c_.get("since"), "objective": c_.get("objective"), "shared": bool(c_.get("shared")), "defid": c_.get("defid")})
             del recent[:-40]
 
 
@@ -178,9 +179,21 @@ def descriptions():
     return _idx["map"]
 
 
-def with_descriptions():
+crew_seen = {}   # mission id -> last crew list seen, so a finished contract still shows who was on it
+
+
+def with_descriptions(crew=None):
     out = summary()
+    crew_seen.update(crew or {})
     d = descriptions()
     for row in out["active"] + out["recent"]:
         row["description"] = d.get(row.get("defid")) or ""
+        row["crew"] = crew_seen.get(row.get("id")) or []
     return out
+
+
+def brief():
+    """Tiny summary for the live state: lets the panel announce a new contract, a new objective, or a finished one."""
+    with lock:
+        return {"done": counts["completed"], "open": len(active),
+                "obj": {k: [v.get("title"), _current(k, v.get("objective"))] for k, v in active.items()}}

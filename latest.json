@@ -1,8 +1,8 @@
 {
-  "version": "1.5.11",
-  "notes": "Button rows: AUTO is now a big button, mode buttons are a small row on top | REP page shows just the contract total | Patch notes like this one now show after every update",
-  "zip": "Double-O-Edge-patch-1.5.11.zip",
-  "sha256": "50eec7f6cc0aa8e4525124541c2874d6523671d937797de1b505375a813f0bde",
+  "version": "1.5.12",
+  "notes": "Rewards and Contracts buttons swapped | Contracts: crew list and shared flag, party mates now show real names | New RECAP screen (button on Rewards) with session time, contracts, rewards and deaths | New REP HISTORY graph (chart button on REP) | New alert chips: contract done, new contract, new objective, new shard, taking hits",
+  "zip": "Double-O-Edge-patch-1.5.12.zip",
+  "sha256": "491efd4d8527212c3e546a43d716ba3da668a8bc404c935c12a587825169ab97",
   "layout": true,
-  "layout_since": "1.5.8"
+  "layout_since": "1.5.12"
 }

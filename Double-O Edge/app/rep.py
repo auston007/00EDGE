@@ -145,7 +145,7 @@ def estimate(data, logs, start):
             name, _, scope_name = key.partition("|")
             bases[(name, scope_name or base.get("scope", "FactionReputation"))] = base
 
-    points, counted, unknown, dates = {}, 0, 0, []
+    points, counted, unknown, dates, moves = {}, 0, 0, [], []
     # factions with a starting number are listed even before the next contract for them
     ids = {f.get("name"): guid for guid, f in data["factions"].items()}
     for name, scope_name in bases:
@@ -175,7 +175,9 @@ def estimate(data, logs, start):
                 continue  # already included in the starting number the player gave
             key = (name, r["scopeGuid"])
             floor = -base.get("points", 0)  # a penalty can't take the total below zero
-            points[key] = max(floor, points.get(key, 0) + sign * round(abs(r["amount"]) / share))
+            old = points.get(key, 0)
+            points[key] = max(floor, old + sign * round(abs(r["amount"]) / share))
+            moves.append((when, name, r["scopeGuid"], points[key] - old))
 
     rows = []
     for (name, scope_id), got in points.items():
@@ -191,7 +193,27 @@ def estimate(data, logs, start):
                      "next": later[0]["name"] if later else None, "toNext": high - total if later else 0,
                      "pct": round(100 * (total - low) / (high - low)) if later else 100})
     rows.sort(key=lambda r: -r["points"])
-    return {"rows": rows, "counted": counted, "unknown": unknown, "since": min(dates)[:10] if dates else None}
+    # rep over time: one value per day per track, from the same contract events the estimate adds up
+    series = {}
+    for when, name, scope_id, delta in sorted(moves):
+        scope = data["scopes"].get(scope_id)
+        if not scope or not delta:
+            continue
+        base = bases.get((name, scope["scopeName"]), {}).get("points", 0)
+        cur = series.setdefault((name, scope["displayName"]), {"base": base, "cum": 0, "days": {}})
+        cur["cum"] += delta
+        cur["days"][when[:10]] = max(0, base + cur["cum"])
+    history = []
+    newest = max((d for cur in series.values() for d in cur["days"]), default=None)
+    cutoff = (datetime.date.fromisoformat(newest) - datetime.timedelta(days=45)).isoformat() if newest else ""
+    for (name, track), cur in series.items():
+        days = sorted(cur["days"].items())
+        before = [v for d, v in days if d < cutoff]
+        inside = [[d, v] for d, v in days if d >= cutoff][-30:]
+        if inside:
+            history.append({"faction": name, "track": track, "pts": inside, "gain": inside[-1][1] - (before[-1] if before else cur["base"])})
+    history.sort(key=lambda h: -h["gain"])
+    return {"history": history[:6], "rows": rows, "counted": counted, "unknown": unknown, "since": min(dates)[:10] if dates else None}
 
 
 def catalog():

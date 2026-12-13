@@ -170,6 +170,7 @@ def apply_log_line(line, server):
         server["me"] = m[1]
     if (m := DEATH.search(line)) and server.get("me") in (None, m[1]):
         at = TS.match(line)
+        server["deaths"] = server.get("deaths", 0) + 1
         server["death"] = {"by": "Yourself" if m[1] == m[2] else m[2],
                            "weapon": re.sub(r"_\d{6,}$", "", m[3]).replace("_", " "), "at": at[1] if at else None}
     if m := BUILD.search(line):
@@ -204,6 +205,7 @@ def log_loop(path):
                     sess = at[1]   # a game session is named after its log's first timestamp
                 rewards.feed(text, sess)
                 contracts.feed(text)
+            server["session"] = sess
             state["server"] = dict(server)
         except OSError:
             state["server"] = {}
@@ -500,7 +502,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/contracts":   # open contracts and how many were finished this game session
             if not self.paired():
                 return self.send(403, {"error": "forbidden"})
-            return self.send(200, contracts.with_descriptions())
+            return self.send(200, contracts.with_descriptions((state.get("party") or {}).get("crew")))
         if self.path == "/rewards":   # blueprints and reward items from finished contracts
             if not self.paired():
                 return self.send(403, {"error": "forbidden"})
@@ -538,7 +540,7 @@ class Handler(BaseHTTPRequestHandler):
                 fresh = time.time() - state["frame_at"] < 3
                 out = {"frame": state["frame"] if fresh else None,
                        "link": state["link"] if fresh or state["link"] != "live" else "data paused",
-                       "server": state["server"], "rep": state.get("rep"), "party": state.get("party"), "update": state.get("update"), "whatsnew": state.get("whatsnew"), "version": VERSION, "layout": layout, "layoutError": layout_cache["error"]}
+                       "server": state["server"], "rep": state.get("rep"), "party": state.get("party"), "update": state.get("update"), "whatsnew": state.get("whatsnew"), "ct": contracts.brief(), "version": VERSION, "layout": layout, "layoutError": layout_cache["error"]}
             return self.send(200, out)
         self.send(404, {"error": "not found"})
 
