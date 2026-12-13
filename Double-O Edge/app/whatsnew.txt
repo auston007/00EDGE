@@ -1,0 +1,3 @@
+Button rows: AUTO is now a big button, mode buttons are a small row on top
+REP page shows just the contract total
+Patch notes like this one now show after every update

@@ -125,14 +125,19 @@ def whats_new():
     if before is None or before == now:
         return None
     notes = ""
-    try:
-        base = base_url()
-        if base:
-            info = json.loads(fetch(base + "latest.json", 100_000))
-            if str(info.get("version")) == now:
-                notes = str(info.get("notes", ""))[:400]
-    except Exception:
+    try:   # the notes travel inside the patch itself, so they are here even offline or after newer releases
+        notes = (ROOT / "whatsnew.txt").read_text(encoding="utf-8-sig").strip()[:900]
+    except OSError:
         pass
+    if not notes:
+        try:
+            base = base_url()
+            if base:
+                info = json.loads(fetch(base + "latest.json", 100_000))
+                if str(info.get("version")) == now:
+                    notes = str(info.get("notes", "")).replace(" | ", "\n")[:900]
+        except Exception:
+            pass
     return {"version": now, "from": before, "notes": notes}
 
 

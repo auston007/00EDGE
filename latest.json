@@ -1,8 +1,8 @@
 {
-  "version": "1.5.10",
-  "notes": "Fix: Contracts button now reaches everyone (layout update). Updates now always carry layout changes safely, even when versions are skipped.",
-  "zip": "Double-O-Edge-patch-1.5.10.zip",
-  "sha256": "fb2ca81449b572c27a9598d90ea41a1addc9cc553dab1d277e9449c905aa5f2c",
-  "layout": true,
+  "version": "1.5.11",
+  "notes": "Button rows: AUTO is now a big button, mode buttons are a small row on top | REP page shows just the contract total | Patch notes like this one now show after every update",
+  "zip": "Double-O-Edge-patch-1.5.11.zip",
+  "sha256": "88eb036a3c844bfed00b6e6c962b424c3ac64a2aedb1fb6f56b0e366d5ce1a70",
+  "layout": false,
   "layout_since": "1.5.8"
 }

@@ -37,11 +37,11 @@ button:active,button.hit{background:#ff3b45;border-color:#ff3b45}button.on{borde
 .grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:.5vw;min-height:0}
 #groups.one .grid{grid-template-columns:repeat(4,1fr)}
 dl{display:grid;grid-template-columns:auto 1fr;gap:.3vw .8vw;font-size:1.05vw}dt{color:#9aa1ad}dd{text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#modes button{font-size:.95vw;padding:0 .1vw}#modes{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:.4vw;min-height:0}
+#modes button{font-size:.95vw;padding:0 .1vw}#modes{flex:1;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:.7fr 1.3fr;gap:.4vw;min-height:0}#modes button:nth-child(-n+5){font-size:.8vw}#modes button:nth-child(n+6){font-size:.95vw}
 .plist{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:.5vw;font-size:1.05vw}.plist p{color:#9aa1ad}.pm{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 .7vw;align-items:center}.pm .dot{grid-row:1/3;width:.9vw;height:.9vw;border-radius:50%;background:#555}.pm.tracked .dot{background:#37c978}.pm.mission .dot{background:#ffb347}.pm b{font-size:1.25vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pm span{color:#9aa1ad;font-size:.9vw}.pe{display:flex;flex-direction:column}.pe small{color:#9aa1ad;font-size:.8vw}
 .repbox h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.box.repbox{position:relative;min-height:0;padding-right:5.2vw}.repnav{position:absolute;top:.6vw;bottom:.6vw;right:.6vw;width:3.8vw;display:flex;flex-direction:column;gap:.5vw}.repnav button{flex:1}.reppick{display:flex;flex-direction:column;gap:.8vw;min-height:0}.reppick p{margin:0;font-size:1.3vw}.picks{display:flex;gap:1vw;margin-top:auto}.picks button{flex:1;min-height:5vw}
 .rep{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;grid-auto-rows:max-content;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:.35vw 1.4vw;font-size:1vw}.rep div div:first-child{display:flex;justify-content:space-between;gap:.5vw;white-space:nowrap}.rep .bar{height:.45vw}.rep b{min-width:0;overflow:hidden;text-overflow:ellipsis}.rep span{flex:none}.rep small{color:#9aa1ad;font-size:.8vw}
-#upd{position:fixed;left:30vw;right:30vw;bottom:1vw;z-index:20;box-shadow:0 0 2vw #000;display:none;background:#16291f;border:1px solid #37c978;border-radius:.5vw;padding:.5vw;margin:.3vw 0;font-size:1vw;color:#7ff0ae}#upd.on{display:block}#upd button{min-height:3vw;font-size:1.1vw;margin:.4vw .4vw 0 0;padding:0 1vw}
+#upd div{white-space:pre-line;margin:.2vw 0}#upd{position:fixed;left:30vw;right:30vw;bottom:1vw;z-index:20;box-shadow:0 0 2vw #000;display:none;background:#16291f;border:1px solid #37c978;border-radius:.5vw;padding:.5vw;margin:.3vw 0;font-size:1vw;color:#7ff0ae}#upd.on{display:block}#upd button{min-height:3vw;font-size:1.1vw;margin:.4vw .4vw 0 0;padding:0 1vw}
 #alerts{display:flex;gap:.5vw;flex:1;justify-content:center;flex-wrap:wrap;align-self:center;padding:0 1vw}.alrt{background:#2d1517;border:1px solid #ff3b45;color:#ff8a90;border-radius:.4vw;padding:.15vw .7vw;font-size:1.1vw;font-weight:700;letter-spacing:.06em}.alrt.warn{border-color:#e0a82e;background:#2b2412;color:#ffd166}.alrt.flash{animation:blink 1s steps(2,start) infinite}
 #msg{font-size:.9vw;color:#ffb347;min-height:1.2vw}
 #server,#ship,#death{font-size:.85vw;gap:.05vw .8vw}h2{margin-bottom:.25vw}.box{padding:.55vw .8vw}#modes{min-height:4.5vw}section:last-of-type{gap:.4vw}
@@ -178,7 +178,7 @@ function drawRep(){
     g.onclick=async()=>{const j=await repCall("/game/path",{path:i.value});msg.textContent=j.ok?"Found it. Restarting the helper, give it 20 seconds.":(j.error||"Could not use that folder")};
     w.append(t,i,g,msg);list.append(w)}
   if(r.diag){const q=el("p",r.diag);q.style.cssText="font-size:.8vw;color:#9aa1ad;margin:.4vw 0;user-select:text";list.append(q)}
-  box.append(el("h2",r.status||("Tap one to read it · "+r.counted+" contracts since "+(r.since||"—")+(r.unknown?" · "+r.unknown+" not matched":""))),list);
+  box.append(el("h2",r.status||("Tap one to read it · "+r.counted+" contracts since "+(r.since||"—"))),list);
   const nav=el("div",null,"repnav");
   if(r.rows.length){const b=el("button","＋");b.title="Set a rank by hand";b.onclick=()=>{reading={manual:true};delete $("groups").dataset.rep;manualPanel()};nav.append(b)}
   nav.append(...[["▲",-1],["▼",1]].map(([t,n])=>{const b=el("button",t);b.onclick=()=>list.scrollBy({top:n*list.clientHeight*.8,behavior:"smooth"});return b}));
@@ -407,10 +407,10 @@ function drawButtons(mode){
   const m=L.modes[mode],groups=m?m.groups:[];
   if(popup){const box=el("div",null,"box group"),grid=el("div",null,"grid"),close=el("button","◀ CLOSE");close.style.cssText="min-height:4vw;font-size:1.4vw;margin-top:.6vw";close.onclick=()=>{popup=null;drawn="";render()};
     grid.append(...popup.buttons.map(key));box.append(el("h2",popup.title),grid,close);$("groups").className="one";$("groups").replaceChildren(box);
-    $("modes").replaceChildren(...[null,...Object.keys(L.modes),"ship","party","rep","report"].map(k=>{const b=el("button",k==="rep"?"REP":k==="party"?"PARTY":k==="ship"?"SHIP":k==="report"?"REPORT ISSUE":k?L.modes[k].title:"AUTO",lockMode===k?"on":"");b.onclick=()=>{popup=null;lockMode=k;drawn="";render()};return b}));return}
+    $("modes").replaceChildren(...[...Object.keys(L.modes),null,"ship","party","rep","report"].map(k=>{const b=el("button",k==="rep"?"REP":k==="party"?"PARTY":k==="ship"?"SHIP":k==="report"?"REPORT ISSUE":k?L.modes[k].title:"AUTO",lockMode===k?"on":"");b.onclick=()=>{popup=null;lockMode=k;drawn="";render()};return b}));return}
   $("groups").className=groups.length===1?"one":"";
   $("groups").replaceChildren(...groups.map(g=>{const d=el("div",null,"box group"),grid=el("div",null,"grid");grid.append(...g.buttons.map(key));d.append(el("h2",g.title),grid);return d}));
-  $("modes").replaceChildren(...[null,...Object.keys(L.modes),"ship","party","rep","report"].map(k=>{const b=el("button",k==="rep"?"REP":k==="party"?"PARTY":k==="ship"?"SHIP":k==="report"?"REPORT ISSUE":k?L.modes[k].title:"AUTO",lockMode===k?"on":"");b.onclick=()=>{lockMode=k;drawn="";render()};return b}));
+  $("modes").replaceChildren(...[...Object.keys(L.modes),null,"ship","party","rep","report"].map(k=>{const b=el("button",k==="rep"?"REP":k==="party"?"PARTY":k==="ship"?"SHIP":k==="report"?"REPORT ISSUE":k?L.modes[k].title:"AUTO",lockMode===k?"on":"");b.onclick=()=>{lockMode=k;drawn="";render()};return b}));
 }
 const rows=(id,list)=>{const sig=JSON.stringify(list),e=$(id);if(e.dataset.s===sig)return;e.dataset.s=sig;   // only touch the page when something changed
   e.replaceChildren(...list.flatMap(([k,v])=>[el("dt",k),el("dd",v==null||v===""?"—":v)]))};
@@ -470,12 +470,13 @@ function paintAlerts(f,vitals){
   box.replaceChildren(...a.slice(0,4).map(([t,c,fl])=>el("span",t,"alrt"+(c?" "+c:"")+(fl?" flash":""))));
 }
 let seenNews="";
+function bul(t){return String(t||"").split(/\n| \| /).map(x=>x.trim()).filter(Boolean).map(x=>"• "+x).join("\n")}
 function paintUpdate(u){
   const box=$("upd"),n=data.whatsnew;
   if(!(u&&u.version!==hiddenUpdate)&&n&&n.version!==seenNews){   // no update waiting: tell them once what the last update changed
     if(box.dataset.v!=="n"+n.version){box.dataset.v="n"+n.version;
       const ok=el("button","OK");ok.onclick=async()=>{seenNews=n.version;box.classList.remove("on");delete box.dataset.v;try{await repCall("/whatsnew/dismiss",{})}catch(e){}};
-      box.replaceChildren(el("b","Updated to "+n.version),el("div",n.notes||"The update is installed."),ok)}
+      box.replaceChildren(el("b","Updated to "+n.version),el("div",bul(n.notes)||"The update is installed."),ok)}
     box.classList.add("on");return}
   const show=!!u&&u.version!==hiddenUpdate;
   box.classList.toggle("on",show);if(!show||updating||box.dataset.v===u.version)return;box.dataset.v=u.version;
@@ -484,7 +485,7 @@ function paintUpdate(u){
     if(j.ok){box.replaceChildren(el("span","Updated to "+j.version+". The panel restarts in a few seconds."));setTimeout(()=>location.reload(),8000)}
     else box.replaceChildren(el("span",j.error||"Update failed"),later)};
   later.onclick=()=>{hiddenUpdate=u.version;box.classList.remove("on")};
-  box.replaceChildren(el("b","New version "+u.version),el("div",u.notes||""),go,later);
+  box.replaceChildren(el("b","New version "+u.version),el("div",bul(u.notes)),go,later);
 }
 function wait(t,s){$("mode").textContent=t;$("sub").textContent=s}
 let lastText="",renderedAt=0,heapAt=0;const born=Date.now();
