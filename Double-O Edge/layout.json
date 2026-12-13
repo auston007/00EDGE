@@ -1,13 +1,9 @@
 {
   "fixed": [
     {
-      "label": "mobiGlas",
-      "key": "f1",
-      "action": [
-        "vehicle_general/mobiglas",
-        "player/mobiglas",
-        "spaceship_hud/mobiglas"
-      ]
+      "label": "Blueprints",
+      "key": "f9",
+      "view": "blueprints"
     },
     {
       "label": "Contracts",

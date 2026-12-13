@@ -11,6 +11,7 @@ import contracts
 import keys
 import party
 import rep
+import bp
 import rewards
 import updater
 
@@ -503,6 +504,15 @@ class Handler(BaseHTTPRequestHandler):
             if not self.paired():
                 return self.send(403, {"error": "forbidden"})
             return self.send(200, contracts.with_descriptions((state.get("party") or {}).get("crew")))
+        if self.path == "/blueprints" or self.path.startswith("/blueprints/f/"):   # blueprints by faction, with owned marks
+            if not self.paired():
+                return self.send(403, {"error": "forbidden"})
+            if self.path == "/blueprints":
+                return self.send(200, bp.overview())
+            try:
+                return self.send(200, bp.faction(int(self.path.rsplit("/", 1)[1])))
+            except ValueError:
+                return self.send(404, {"error": "no such faction"})
         if self.path == "/rewards":   # blueprints and reward items from finished contracts
             if not self.paired():
                 return self.send(403, {"error": "forbidden"})
@@ -553,10 +563,12 @@ class Handler(BaseHTTPRequestHandler):
         raw = self.rfile.read(min(size, 1000)) if size <= 1000 else b""
         if size > 1000:
             self.close_connection = True   # too big to be ours: don't try to reuse this connection
-        if not self.paired() or self.path not in ("/press", "/rep/read", "/rep/save", "/rep/manual", "/game/path", "/update/apply", "/update/check", "/whatsnew/dismiss", "/report/copy", "/report/send"):
+        if not self.paired() or self.path not in ("/press", "/rep/read", "/rep/save", "/rep/manual", "/game/path", "/update/apply", "/update/check", "/whatsnew/dismiss", "/report/copy", "/report/send", "/bp/own"):
             return self.send(403, {"error": "forbidden"})
         try:
             body = json.loads(raw)
+            if self.path == "/bp/own":   # tick or untick a blueprint by hand
+                return self.send(200, bp.tick(str(body["name"])[:120], bool(body.get("on"))))
             if self.path == "/rep/manual":   # a rank the player typed in, for when the screen reader or the logs can't help
                 return self.send(200, rep.manual_set(str(body["faction"]), str(body["scope"]), str(body["rank"]), int(body.get("pct", 0))))
             if self.path == "/report/send":   # open the feedback form with the report filled in

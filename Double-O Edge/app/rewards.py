@@ -143,3 +143,9 @@ def summary():
         o["rws"] = sorted(o["rws"].items(), key=lambda kv: (-kv[1], kv[0]))[:40]
         o["recent"] = o["recent"][-40:][::-1]
     return out
+
+
+def blueprint_names():
+    """Every blueprint name ever received, from the whole ledger (the summary only lists the top 80)."""
+    with lock:
+        return sorted({e["name"] for e in entries if e.get("kind") == "bp"})

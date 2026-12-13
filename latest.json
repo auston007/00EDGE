@@ -1,8 +1,8 @@
 {
-  "version": "1.5.12",
-  "notes": "Rewards and Contracts buttons swapped | Contracts: crew list and shared flag, party mates now show real names | New RECAP screen (button on Rewards) with session time, contracts, rewards and deaths | New REP HISTORY graph (chart button on REP) | New alert chips: contract done, new contract, new objective, new shard, taking hits",
-  "zip": "Double-O-Edge-patch-1.5.12.zip",
-  "sha256": "491efd4d8527212c3e546a43d716ba3da668a8bc404c935c12a587825169ab97",
+  "version": "1.5.13",
+  "notes": "New BLUEPRINTS screen on the first button: blueprints by faction and rank, with the missions that award them | Blueprints you received are marked from your game log, tap to tick others by hand | Filters: hide owned, and only ranks you can unlock now | mobiGlas button is now in the On foot group only",
+  "zip": "Double-O-Edge-patch-1.5.13.zip",
+  "sha256": "cc3dd802feef9ccb78bea703def2bd2ff139e2a18638d772fb76b21b099e73e9",
   "layout": true,
-  "layout_since": "1.5.12"
+  "layout_since": "1.5.13"
 }

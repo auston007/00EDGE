@@ -1,5 +1,4 @@
-Rewards and Contracts buttons swapped
-Contracts: crew list and shared flag, party mates now show real names
-New RECAP screen (button on Rewards) with session time, contracts, rewards and deaths
-New REP HISTORY graph (chart button on REP)
-New alert chips: contract done, new contract, new objective, new shard, taking hits
+New BLUEPRINTS screen on the first button: blueprints by faction and rank, with the missions that award them
+Blueprints you received are marked from your game log, tap to tick others by hand
+Filters: hide owned, and only ranks you can unlock now
+mobiGlas button is now in the On foot group only
