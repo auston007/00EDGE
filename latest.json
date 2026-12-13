@@ -1,7 +1,7 @@
 {
-  "version": "1.5.4",
-  "notes": "SHIP and REPORT ISSUE screens, first-run setup wizard, feedback form",
-  "zip": "Double-O-Edge-patch-1.5.4.zip",
-  "sha256": "2c34db0ee60f9a737ef2ec8186880ac28bf0a2cb0510a49248f13727deb4dbcf",
+  "version": "1.5.5",
+  "notes": "Update check test, no changes to how it works",
+  "zip": "Double-O-Edge-patch-1.5.5.zip",
+  "sha256": "e2e948584fa8d741758f7478e8faf4aef7a676509cf7d80de46e3d33f7a83e85",
   "layout": false
 }
