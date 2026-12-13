@@ -17,6 +17,8 @@ UPSERT = re.compile(r"<ObjectiveUpserted> .*?mission_id " + ID + r" - objective_
 SHOWN = re.compile(r"<CMissionLogEntry::UpdateActiveObjective> Objective updated id=(\S+), flags=(\S*), hidden=(\d).*?uiDisplay\[Priority=-?\d+\]\[Text=(.*?)\] \[Team_")
 ENDED = re.compile(r"<MissionEnded> Received MissionEnded push message for: mission_id " + ID + r" - mission_state MISSION_STATE_(\w+)")
 ENDM = re.compile(r"<EndMission> Ending mission for player\. MissionId\[" + ID + r"\].*?CompletionType\[(\w+)\]")
+LEFT = re.compile(r"<PlayerLeft> Received PlayerLeft push message for: mission_id " + ID + r" - player_id (\d+)")
+ME = re.compile(r"(?:Added to DataBank of Player|PlayerId): ?\w*\[?(\d{12})\]?")
 SHARED = re.compile(r"<MissionShared> Received share push message: ownerId\[(\d+)\] - missionId\[" + ID + r"\]")
 MARK = re.compile(r"Creating objective marker: missionId \[" + ID + r"\].*?contractDefinitionId\[" + ID + r"\]")
 REP = re.compile(r"\[(\d+ Rep[^\]]*)\]")
@@ -31,6 +33,9 @@ objraw = {}      # objective id -> text from the mission log (may hold ~mission(
 defs = {}        # mission id -> contract definition id (the game logs this around when a contract is accepted)
 shared = {}      # mission id -> owner id, for contracts another player shared with you
 objs = {}        # mission id -> {objective id: state}, newest update last, only objectives the player can see
+
+
+me = [None]   # your own player id, learned from your own log lines
 
 
 def reset():
@@ -102,6 +107,16 @@ def feed(line):
         if m[3] == "0" and m[4] and "UNINITIALIZED" not in m[4]:
             with lock:
                 objraw[m[1]] = m[4]
+        return
+    if "PlayerId[" in line and "<EndMission>" in line and (m := re.search(r"PlayerId\[(\d+)\]", line)):
+        me[0] = m[1]
+    elif "Added to DataBank of Player:" in line and (m := re.search(r"Player: \w+\[(\d+)\]", line)):
+        me[0] = m[1]
+    if "<PlayerLeft>" in line and (m := LEFT.search(line)):
+        # you were dropped from this contract. The game does this in one burst for every open contract when you change
+        # server or shard, and it sends no end message, so without this they stay in the Open list forever.
+        if me[0] and m[2] == me[0]:
+            _finish(m[1], "ended", ts, need_open=True)
         return
     if "<EndMission>" in line and (m := ENDM.search(line)):
         # the game writes this when you leave a contract (CompletionType Abandon) and it sends no MissionEnded for it,

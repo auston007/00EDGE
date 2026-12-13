@@ -1,8 +1,8 @@
 {
-  "version": "1.5.14",
-  "notes": "Blueprints: list keeps its place when you tick one, short 'also from' tag, unmatched names get their own tab | Contracts: abandoned contracts leave the Open list | Contracts: shows who is on it now and who left",
-  "zip": "Double-O-Edge-patch-1.5.14.zip",
-  "sha256": "274a5f34e156289d119aee0f2d905139a7dfa35c075b87a4d46df386a8ca5604",
+  "version": "1.5.15",
+  "notes": "Contracts: the Open list now matches mobiGlas after a server hop, contracts you were dropped from move to Failed / left",
+  "zip": "Double-O-Edge-patch-1.5.15.zip",
+  "sha256": "b51d0eb78189f4f52f9a255959003c95ffc1df787be421ff0b75e62e08111aa8",
   "layout": true,
   "layout_since": "1.5.13"
 }

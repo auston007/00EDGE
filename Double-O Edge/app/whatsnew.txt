@@ -1,3 +1,1 @@
-Blueprints: list keeps its place when you tick one, short 'also from' tag, unmatched names get their own tab
-Contracts: abandoned contracts leave the Open list
-Contracts: shows who is on it now and who left
+Contracts: the Open list now matches mobiGlas after a server hop, contracts you were dropped from move to Failed / left
