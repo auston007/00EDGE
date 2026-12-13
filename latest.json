@@ -1,7 +1,7 @@
 {
-  "version": "1.5.5",
-  "notes": "Update check test, no changes to how it works",
-  "zip": "Double-O-Edge-patch-1.5.5.zip",
-  "sha256": "e2e948584fa8d741758f7478e8faf4aef7a676509cf7d80de46e3d33f7a83e85",
+  "version": "1.5.6",
+  "notes": "Fixes rep reading at the start of a faction (Neutral showed as Jr. Contractor). Helper restarts itself after every update.",
+  "zip": "Double-O-Edge-patch-1.5.6.zip",
+  "sha256": "2460007860908edb20db13237736dafc722040ff16446777bc529a9a4047e759",
   "layout": false
 }

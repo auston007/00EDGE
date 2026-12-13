@@ -650,7 +650,7 @@ def watch_code():
     launcher = ROOT.parent / "Double-O Edge.vbs"
     def snap():
         # compare file contents, not timestamps: network shares can report jittery mtimes
-        paths = [*ROOT.glob("*.py"), *(ROOT / "sctel").glob("*.py"), ROOT / "requirements.txt"]
+        paths = [*ROOT.glob("*.py"), *(ROOT / "sctel").glob("*.py"), ROOT / "requirements.txt", ROOT.parent / "version.txt"]   # version.txt too: a patch always rewrites it, so every update restarts the helper
         out = {}
         for p in paths:
             try:

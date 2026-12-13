@@ -38,6 +38,22 @@ def shapes(mask):
     return done + live
 
 
+def track_right(image, bar):
+    """Where the grey-blue empty track after a mint bar ends (x), or None if no track follows it."""
+    rgb = image.convert("RGB")
+    y, x = (bar[1] + bar[3]) // 2, bar[2]
+    end = x
+    miss = 0
+    while x < rgb.width and miss < 4:
+        r, g, b = rgb.getpixel((x, y))
+        if abs(r - 74) < 20 and abs(g - 98) < 20 and abs(b - 119) < 20 and b > r + 25:
+            end, miss = x, 0
+        else:
+            miss += 1
+        x += 1
+    return end if end - bar[2] >= 6 else None
+
+
 def read(image):
     """-> (full bars, progress 0..1 in the next one), or None when no rank bars are visible."""
     mask = mint(image)
@@ -58,6 +74,11 @@ def read(image):
             best = group
     if not best:
         return None
+    if len(best) == 1:   # a lone bar: if the empty track continues after it, it is progress in the first rank, not an earned rank
+        only = best[0]
+        end = track_right(image, only)
+        if end and (end - only[0]) > 1.03 * (only[2] - only[0]):
+            return (0, round((only[2] - only[0]) / (end - only[0]), 3))
     width = sorted(s[2] - s[0] for s in best)[len(best) // 2]
     top = min(s[1] for s in best)
     rows = {}
