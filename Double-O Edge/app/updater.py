@@ -67,6 +67,10 @@ def apply(current=None):
     blob = fetch(base + str(info["zip"]).split("/")[-1])
     if hashlib.sha256(blob).hexdigest() != str(info.get("sha256", "")).lower():
         return {"error": "The download didn't match its checksum, so nothing was changed."}
+    # layout.json is replaced only when the release says the layout changed after the version installed here,
+    # so skipping versions still gets the new buttons, and an up-to-date layout is never overwritten
+    since = info.get("layout_since")
+    wants_layout = newer(since, current) if since else bool(info.get("layout"))
     z = zipfile.ZipFile(io.BytesIO(blob))
     files = {}
     for member in z.infolist():
@@ -78,7 +82,7 @@ def apply(current=None):
             parts = parts[1:]   # patches may carry a top folder
             name = "/".join(parts)
         bad = name.startswith("/") or ".." in parts or ":" in name or parts[-1] in KEEP or parts[0] == ".tmp" or ".tmp" in parts
-        allowed = parts[0] in ("app", "Quartermaster", "Shopping List") or name in OK_TOP or (name == "layout.json" and info.get("layout"))
+        allowed = parts[0] in ("app", "Quartermaster", "Shopping List") or name in OK_TOP or (name == "layout.json" and wants_layout)
         if bad or not allowed:
             continue
         files[name] = z.read(member)

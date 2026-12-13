@@ -1,7 +1,8 @@
 {
-  "version": "1.5.9",
-  "notes": "Contracts screen is now tappable: Open/Done/Failed tiles, pick a contract to see status, description, shared-with-you flag, reward, objective and times. Alert chips, what's-new banner, check-for-updates button, flight assist lights.",
-  "zip": "Double-O-Edge-patch-1.5.9.zip",
-  "sha256": "17f7aa85e2e1e14cab5845619eda948f54864ed4dbbb4bbf230e1f8971ba382a",
-  "layout": false
+  "version": "1.5.10",
+  "notes": "Fix: Contracts button now reaches everyone (layout update). Updates now always carry layout changes safely, even when versions are skipped.",
+  "zip": "Double-O-Edge-patch-1.5.10.zip",
+  "sha256": "fb2ca81449b572c27a9598d90ea41a1addc9cc553dab1d277e9449c905aa5f2c",
+  "layout": true,
+  "layout_since": "1.5.8"
 }
