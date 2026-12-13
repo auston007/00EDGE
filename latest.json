@@ -2,7 +2,7 @@
   "version": "1.5.11",
   "notes": "Button rows: AUTO is now a big button, mode buttons are a small row on top | REP page shows just the contract total | Patch notes like this one now show after every update",
   "zip": "Double-O-Edge-patch-1.5.11.zip",
-  "sha256": "88eb036a3c844bfed00b6e6c962b424c3ac64a2aedb1fb6f56b0e366d5ce1a70",
-  "layout": false,
+  "sha256": "50eec7f6cc0aa8e4525124541c2874d6523671d937797de1b505375a813f0bde",
+  "layout": true,
   "layout_since": "1.5.8"
 }
