@@ -125,7 +125,8 @@ def faction(i):
     groups = {}
     for b, info in d["facts"][i].items():
         g = groups.setdefault((info["x"], info["r"]), [])
-        g.append({"name": d["bp"][b], "own": own.get(b, 0), "m": info["t"][:3]})
+        also = [[d["f"][j]["n"], d["facts"][j][b]["r"]] for j in range(len(d["f"])) if j != i and b in d["facts"][j]]
+        g.append({"name": d["bp"][b], "own": own.get(b, 0), "m": info["t"][:3], "more": max(0, len(info["t"]) - 3), "also": also})
     out = []
     for (x, r), items in sorted(groups.items()):
         items.sort(key=lambda e: e["name"].lower())

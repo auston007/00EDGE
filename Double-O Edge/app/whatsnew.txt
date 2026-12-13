@@ -1,4 +1,3 @@
-New BLUEPRINTS screen on the first button: blueprints by faction and rank, with the missions that award them
-Blueprints you received are marked from your game log, tap to tick others by hand
-Filters: hide owned, and only ranks you can unlock now
-mobiGlas button is now in the On foot group only
+Blueprints: list keeps its place when you tick one, short 'also from' tag, unmatched names get their own tab
+Contracts: abandoned contracts leave the Open list
+Contracts: shows who is on it now and who left

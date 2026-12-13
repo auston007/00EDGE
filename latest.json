@@ -1,8 +1,8 @@
 {
-  "version": "1.5.13",
-  "notes": "New BLUEPRINTS screen on the first button: blueprints by faction and rank, with the missions that award them | Blueprints you received are marked from your game log, tap to tick others by hand | Filters: hide owned, and only ranks you can unlock now | mobiGlas button is now in the On foot group only",
-  "zip": "Double-O-Edge-patch-1.5.13.zip",
-  "sha256": "cc3dd802feef9ccb78bea703def2bd2ff139e2a18638d772fb76b21b099e73e9",
+  "version": "1.5.14",
+  "notes": "Blueprints: list keeps its place when you tick one, short 'also from' tag, unmatched names get their own tab | Contracts: abandoned contracts leave the Open list | Contracts: shows who is on it now and who left",
+  "zip": "Double-O-Edge-patch-1.5.14.zip",
+  "sha256": "274a5f34e156289d119aee0f2d905139a7dfa35c075b87a4d46df386a8ca5604",
   "layout": true,
   "layout_since": "1.5.13"
 }

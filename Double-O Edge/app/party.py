@@ -125,7 +125,8 @@ class Party:
         return {"me": nm(self.me) if self.me else None, "leader": self.leader, "inParty": self.in_party,
                 "members": sorted(rows.values(), key=lambda r: (order[r["state"]], r["name"].lower())),
                 "events": events[::-1][:8],
-                "crew": {mid: sorted(nm(p) for p in ms if p != self.me) for mid, ms in self.ever.items() if ms}}
+                "crew": {mid: sorted(nm(p) for p in ms if p != self.me) for mid, ms in self.ever.items() if ms},
+                "now": {mid: sorted(nm(p) for p in ms if p != self.me) for mid, ms in self.missions.items() if ms}}
 
 
 def read_more(party, path):

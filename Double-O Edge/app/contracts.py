@@ -16,6 +16,7 @@ ONE = re.compile(r'Added notification "(New Objective|Objective Complete): (.*?)
 UPSERT = re.compile(r"<ObjectiveUpserted> .*?mission_id " + ID + r" - objective_id (\S+) - state MISSION_OBJECTIVE_STATE_(\w+) - created \d+ - flags=(\S*)")
 SHOWN = re.compile(r"<CMissionLogEntry::UpdateActiveObjective> Objective updated id=(\S+), flags=(\S*), hidden=(\d).*?uiDisplay\[Priority=-?\d+\]\[Text=(.*?)\] \[Team_")
 ENDED = re.compile(r"<MissionEnded> Received MissionEnded push message for: mission_id " + ID + r" - mission_state MISSION_STATE_(\w+)")
+ENDM = re.compile(r"<EndMission> Ending mission for player\. MissionId\[" + ID + r"\].*?CompletionType\[(\w+)\]")
 SHARED = re.compile(r"<MissionShared> Received share push message: ownerId\[(\d+)\] - missionId\[" + ID + r"\]")
 MARK = re.compile(r"Creating objective marker: missionId \[" + ID + r"\].*?contractDefinitionId\[" + ID + r"\]")
 REP = re.compile(r"\[(\d+ Rep[^\]]*)\]")
@@ -102,15 +103,30 @@ def feed(line):
             with lock:
                 objraw[m[1]] = m[4]
         return
+    if "<EndMission>" in line and (m := ENDM.search(line)):
+        # the game writes this when you leave a contract (CompletionType Abandon) and it sends no MissionEnded for it,
+        # so without this an abandoned contract would stay in the open list for the rest of the session
+        if m[2] != "Complete":
+            _finish(m[1], "ended" if m[2] == "Abandon" else "failed", ts, need_open=True)
+        return
     if m := ENDED.search(line):
         state = m[2]
+        _finish(m[1], "completed" if state == "COMPLETED" else "failed" if state == "FAILED" else "ended", ts)
+
+
+def _finish(mid, key, ts, need_open=False):
+    """Close a contract once: whichever end message comes first wins, a second one for the same id is ignored."""
+    if True:
         with lock:
-            cur = active.pop(m[1], None)
-            objs.pop(m[1], None)
-            key = "completed" if state == "COMPLETED" else "failed" if state == "FAILED" else "ended"
+            if mid not in active and any(r["id"] == mid for r in recent[-12:]):
+                return
+            cur = active.pop(mid, None)
+            objs.pop(mid, None)
+            if need_open and cur is None:
+                return   # not a contract we saw accepted: nothing to close
             counts[key] += 1
             c_ = cur or {}
-            recent.append({"id": m[1], "title": c_.get("title") or "Contract", "state": key, "ts": ts, "rep": c_.get("rep"), "bp": c_.get("bp"), "since": c_.get("since"), "objective": c_.get("objective"), "shared": bool(c_.get("shared")), "defid": c_.get("defid")})
+            recent.append({"id": mid, "title": c_.get("title") or "Contract", "state": key, "ts": ts, "rep": c_.get("rep"), "bp": c_.get("bp"), "since": c_.get("since"), "objective": c_.get("objective"), "shared": bool(c_.get("shared")), "defid": c_.get("defid")})
             del recent[:-40]
 
 
@@ -182,13 +198,18 @@ def descriptions():
 crew_seen = {}   # mission id -> last crew list seen, so a finished contract still shows who was on it
 
 
-def with_descriptions(crew=None):
+def with_descriptions(crew=None, now=None):
+    """crew: everyone who joined each mission (kept for finished ones). now: who is on each mission right now."""
     out = summary()
     crew_seen.update(crew or {})
     d = descriptions()
+    for row in out["active"]:
+        row["crew"] = (now or {}).get(row.get("id")) or []
+        row["left"] = [n for n in (crew_seen.get(row.get("id")) or []) if n not in row["crew"]]   # were on it, are not now
+    for row in out["recent"]:
+        row["crew"] = crew_seen.get(row.get("id")) or []
     for row in out["active"] + out["recent"]:
         row["description"] = d.get(row.get("defid")) or ""
-        row["crew"] = crew_seen.get(row.get("id")) or []
     return out
 
 
