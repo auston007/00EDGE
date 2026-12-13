@@ -500,7 +500,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/contracts":   # open contracts and how many were finished this game session
             if not self.paired():
                 return self.send(403, {"error": "forbidden"})
-            return self.send(200, contracts.summary())
+            return self.send(200, contracts.with_descriptions())
         if self.path == "/rewards":   # blueprints and reward items from finished contracts
             if not self.paired():
                 return self.send(403, {"error": "forbidden"})

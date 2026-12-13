@@ -16,6 +16,8 @@ ONE = re.compile(r'Added notification "(New Objective|Objective Complete): (.*?)
 UPSERT = re.compile(r"<ObjectiveUpserted> .*?mission_id " + ID + r" - objective_id (\S+) - state MISSION_OBJECTIVE_STATE_(\w+) - created \d+ - flags=(\S*)")
 SHOWN = re.compile(r"<CMissionLogEntry::UpdateActiveObjective> Objective updated id=(\S+), flags=(\S*), hidden=(\d).*?uiDisplay\[Priority=-?\d+\]\[Text=(.*?)\] \[Team_")
 ENDED = re.compile(r"<MissionEnded> Received MissionEnded push message for: mission_id " + ID + r" - mission_state MISSION_STATE_(\w+)")
+SHARED = re.compile(r"<MissionShared> Received share push message: ownerId\[(\d+)\] - missionId\[" + ID + r"\]")
+MARK = re.compile(r"Creating objective marker: missionId \[" + ID + r"\].*?contractDefinitionId\[" + ID + r"\]")
 REP = re.compile(r"\[(\d+ Rep[^\]]*)\]")
 
 lock = threading.Lock()
@@ -25,6 +27,8 @@ counts = {"completed": 0, "failed": 0, "ended": 0}
 pending = None   # an objective notification whose mission id is on the next line
 objres = {}      # objective id -> text as the game wrote it in a notification (names filled in)
 objraw = {}      # objective id -> text from the mission log (may hold ~mission(Name) placeholders)
+defs = {}        # mission id -> contract definition id (the game logs this around when a contract is accepted)
+shared = {}      # mission id -> owner id, for contracts another player shared with you
 objs = {}        # mission id -> {objective id: state}, newest update last, only objectives the player can see
 
 
@@ -37,6 +41,8 @@ def reset():
         objres.clear()
         objraw.clear()
         objs.clear()
+        shared.clear()
+        defs.clear()
         for k in counts:
             counts[k] = 0
         pending = None
@@ -56,13 +62,25 @@ def feed(line):
             return
         if "[Notice]" in line or "[Error]" in line or "[Warn]" in line:
             pending = None   # a new log event: not the continuation we were waiting for
+    if "contractDefinitionId[" in line and (m := MARK.search(line)):
+        with lock:
+            defs[m[1]] = m[2]
+            if m[1] in active:
+                active[m[1]]["defid"] = m[2]
+        return
+    if "<MissionShared>" in line and (m := SHARED.search(line)):
+        with lock:
+            shared[m[2]] = m[1]
+            if m[2] in active:
+                active[m[2]]["shared"] = True
+        return
     if "Added notification" in line:
         if m := ACCEPT.search(line):
             title = m[1].strip()
             rep = REP.search(line)
             with lock:
                 cur = active.setdefault(m[2], {"objective": None, "since": ts})
-                cur.update(title=title, rep=rep[1] if rep else None, bp="[BP]" in line)
+                cur.update(title=title, rep=rep[1] if rep else None, bp="[BP]" in line, shared=m[2] in shared, defid=defs.get(m[2]))
             return
         if m := ONE.search(line):
             _objective(m[3], m[1], m[2].strip(), m[4])
@@ -90,8 +108,9 @@ def feed(line):
             objs.pop(m[1], None)
             key = "completed" if state == "COMPLETED" else "failed" if state == "FAILED" else "ended"
             counts[key] += 1
-            recent.append({"title": (cur or {}).get("title") or "Contract", "state": key, "ts": ts})
-            del recent[:-12]
+            c_ = cur or {}
+            recent.append({"title": c_.get("title") or "Contract", "state": key, "ts": ts, "rep": c_.get("rep"), "bp": c_.get("bp"), "since": c_.get("since"), "objective": c_.get("objective"), "shared": bool(c_.get("shared")), "defid": c_.get("defid")})
+            del recent[:-40]
 
 
 def _objective(mission, kind, text, objective_id=""):
@@ -127,3 +146,41 @@ def summary():
         rows = [{"id": k, **v, "objective": _current(k, v.get("objective"))} for k, v in active.items()]
         rows.sort(key=lambda r: r["since"])
         return {"active": rows, "counts": dict(counts), "recent": list(reversed(recent))}
+
+
+_idx = {"n": -1, "map": {}}
+
+
+def _text(t):
+    t = re.sub(r"</?EM\d>", "", str(t or "")).replace("\\n", "\n")
+    t = re.sub(r"\[([A-Z_ ]+)\]", lambda m: "(" + m[1].lower().replace("_", " ") + ")", t)
+    return t.strip()
+
+
+def descriptions():
+    """contract definition id -> description, from the same game data the rep reader keeps (nothing extra is downloaded)."""
+    try:
+        import rep
+        rows = rep.DATA.get("contracts") or []
+    except Exception:
+        return {}
+    if _idx["n"] != len(rows):
+        m = {}
+        for c in rows:
+            d = _text(c.get("description"))
+            if not d:
+                continue
+            m[c.get("id")] = d
+            ids = c.get("contractDefinitionIds")
+            for i in (ids if isinstance(ids, list) else []):
+                m[i] = d
+        _idx["n"], _idx["map"] = len(rows), m
+    return _idx["map"]
+
+
+def with_descriptions():
+    out = summary()
+    d = descriptions()
+    for row in out["active"] + out["recent"]:
+        row["description"] = d.get(row.get("defid")) or ""
+    return out

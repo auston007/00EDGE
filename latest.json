@@ -1,7 +1,7 @@
 {
-  "version": "1.5.8",
-  "notes": "Contracts screen (replaces Exit seat), alert chips in the header, what's-new banner after updates, check-for-updates button, flight assist lights on SHIP.",
-  "zip": "Double-O-Edge-patch-1.5.8.zip",
-  "sha256": "692f7439a60692cb1e1ad2740ba90c33068fbee46b466a2fb68d3a9469f286c2",
-  "layout": true
+  "version": "1.5.9",
+  "notes": "Contracts screen is now tappable: Open/Done/Failed tiles, pick a contract to see status, description, shared-with-you flag, reward, objective and times. Alert chips, what's-new banner, check-for-updates button, flight assist lights.",
+  "zip": "Double-O-Edge-patch-1.5.9.zip",
+  "sha256": "17f7aa85e2e1e14cab5845619eda948f54864ed4dbbb4bbf230e1f8971ba382a",
+  "layout": false
 }
