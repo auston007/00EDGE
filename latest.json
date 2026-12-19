@@ -1,8 +1,8 @@
 {
-  "version": "1.5.15",
-  "notes": "Contracts: the Open list now matches mobiGlas after a server hop, contracts you were dropped from move to Failed / left",
-  "zip": "Double-O-Edge-patch-1.5.15.zip",
-  "sha256": "b51d0eb78189f4f52f9a255959003c95ffc1df787be421ff0b75e62e08111aa8",
+  "version": "1.6.0",
+  "notes": "5.0 support: the Edge now sends the game's telemetry passphrase (read from your game profile by itself, or typed into a box if needed) | New TEAM screen: share vitals, ship, location and contract with friends using a friend code | SHIP button moved into the top row, EVA screen removed (EVA uses ON FOOT)",
+  "zip": "Double-O-Edge-patch-1.6.0.zip",
+  "sha256": "9e239f3e0f78d9c5e59308bc0684c17e24a0ab971a016860d8ac2e0243c921cf",
   "layout": true,
-  "layout_since": "1.5.13"
+  "layout_since": "1.6.0"
 }

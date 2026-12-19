@@ -46,7 +46,9 @@ End If
 ' 3. Start the helper with no window. Anything it prints goes to helper.log.
 If Not fso.FolderExists(local) Then fso.CreateFolder local
 sh.CurrentDirectory = app
-sh.Run "cmd /c " & Q & Q & py & Q & " bridge.py > " & Q & local & "\helper.log" & Q & " 2>&1" & Q, 0, False
+' Full path to bridge.py on purpose: if this folder is opened through a network path (\\PC\share), cmd drops its working
+' folder to C:\Windows and a bare "bridge.py" is then not found.
+sh.Run "cmd /c " & Q & Q & py & Q & " " & Q & app & "\bridge.py" & Q & " > " & Q & local & "\helper.log" & Q & " 2>&1" & Q, 0, False
 
 ' 4. Start it by itself when you sign in. It waits for this drive to be available first.
 startup = sh.ExpandEnvironmentStrings("%APPDATA%") & "\Microsoft\Windows\Start Menu\Programs\Startup"

@@ -405,60 +405,6 @@
           ]
         }
       ]
-    },
-    "eva": {
-      "title": "EVA",
-      "groups": [
-        {
-          "title": "EVA",
-          "buttons": [
-            {
-              "label": "Flashlight",
-              "key": "t",
-              "action": "player/toggle_flashlight"
-            },
-            {
-              "label": "Brake",
-              "key": "x",
-              "action": "zero_gravity_eva/eva_brake"
-            },
-            {
-              "label": "Up",
-              "key": "space",
-              "action": "zero_gravity_eva/eva_strafe_up",
-              "hold": 700
-            },
-            {
-              "label": "Down",
-              "key": "lctrl",
-              "action": "zero_gravity_eva/eva_strafe_down",
-              "hold": 700
-            },
-            {
-              "label": "Roll left",
-              "key": "q",
-              "action": "zero_gravity_eva/eva_roll_left",
-              "hold": 500
-            },
-            {
-              "label": "Roll right",
-              "key": "e",
-              "action": "zero_gravity_eva/eva_roll_right",
-              "hold": 500
-            },
-            {
-              "label": "Helmet",
-              "key": "ralt+h",
-              "action": "player/toggleEquipHelmet"
-            },
-            {
-              "label": "Inventory",
-              "key": "i",
-              "action": "player_choice/pc_pit_inventory"
-            }
-          ]
-        }
-      ]
     }
   }
 }

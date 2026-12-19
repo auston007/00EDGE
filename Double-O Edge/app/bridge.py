@@ -12,6 +12,7 @@ import keys
 import party
 import rep
 import bp
+import share
 import rewards
 import updater
 
@@ -124,6 +125,49 @@ def clean(v):
     return v
 
 
+PASS_FILE = ROOT / ".tmp" / "telemetry-passphrase.txt"
+
+
+def read_passphrase():
+    """5.0 asks every client for the passphrase shown in the game's Options (Comms, FOIP, VR & Head Tracking)."""
+    try:
+        t = PASS_FILE.read_text(encoding="utf-8").strip()
+        return t if 0 < len(t) <= 128 and t.isascii() and t.isprintable() else ""
+    except OSError:
+        return ""
+
+
+ATTRS = [None]   # the game's own settings file for this profile (set once the game folder is known)
+
+
+def profile_passphrase():
+    """The game keeps its passphrase in the player's profile, so the Edge can follow Regenerate by itself."""
+    try:
+        m = re.search(r'name="GameTelemetryPassphrase"\s+value="([^"]*)"', ATTRS[0].read_text(encoding="utf-8", errors="replace"))
+        t = m[1].strip() if m else ""
+        return t if 0 < len(t) <= 128 and t.isascii() and t.isprintable() else ""
+    except (OSError, AttributeError):
+        return ""
+
+
+def passphrases():
+    """Things to try, best first: what the game has saved, then one typed in by hand."""
+    out = []
+    for t in (profile_passphrase(), read_passphrase()):
+        if t and t not in out:
+            out.append(t)
+    return out
+
+
+def save_passphrase(text):
+    t = str(text).strip()
+    if not (0 < len(t) <= 128 and t.isascii() and t.isprintable()):
+        return {"ok": False, "error": "That does not look like the passphrase (1 to 128 plain characters)"}
+    PASS_FILE.parent.mkdir(exist_ok=True)
+    PASS_FILE.write_text(t, encoding="utf-8")
+    return {"ok": True}
+
+
 def telemetry_loop(ports):
     try:
         import grpc
@@ -138,11 +182,32 @@ def telemetry_loop(ports):
             try:
                 with grpc.insecure_channel(f"127.0.0.1:{port}") as ch:
                     grpc.channel_ready_future(ch).result(timeout=3)
-                    state["link"] = f"connected on {port}, waiting for you to load in"
-                    for msg in apig.GameTelemetryServiceStub(ch).TelemetryStream(api.TelemetryStreamRequest()):
-                        d = clean(json_format.MessageToDict(msg, preserving_proto_field_name=True))
-                        with lock:
-                            state.update(frame=d, frame_at=time.time(), link="live")
+                    tries = passphrases() or [""]
+                    for pw in tries:
+                        meta = (("authorization", "Bearer " + pw),) if pw else None   # 4.10 has no passphrase: send nothing
+                        state["link"] = f"connected on {port}, waiting for you to load in"
+                        try:
+                            for msg in apig.GameTelemetryServiceStub(ch).TelemetryStream(api.TelemetryStreamRequest(), metadata=meta):
+                                d = clean(json_format.MessageToDict(msg, preserving_proto_field_name=True))
+                                with lock:
+                                    state.update(frame=d, frame_at=time.time(), link="live")
+                        except grpc.RpcError as e:
+                            if e.code() == grpc.StatusCode.UNAUTHENTICATED and pw != tries[-1]:
+                                continue   # try the next passphrase
+                            raise
+                        break
+            except grpc.RpcError as e:
+                code = e.code() if hasattr(e, "code") else None
+                if code == grpc.StatusCode.UNAUTHENTICATED:
+                    state["link"] = ("wrong passphrase: type the new one into the box that appears" if passphrases()
+                                     else "passphrase needed: type it into the box that appears")
+                elif code == grpc.StatusCode.UNAVAILABLE and "passphrase" in (e.details() or "").lower():
+                    state["link"] = "the game has no passphrase yet (turn Game Telemetry on in Options)"
+                elif code == grpc.StatusCode.RESOURCE_EXHAUSTED:
+                    time.sleep(1.5)
+                else:
+                    state["link"] = "no game data (is the game running with telemetry on?)"
+                dbg("telemetry: %s" % (code,))
             except Exception:
                 state["link"] = "no game data (is the game running with telemetry on?)"
         time.sleep(3)
@@ -550,7 +615,7 @@ class Handler(BaseHTTPRequestHandler):
                 fresh = time.time() - state["frame_at"] < 3
                 out = {"frame": state["frame"] if fresh else None,
                        "link": state["link"] if fresh or state["link"] != "live" else "data paused",
-                       "server": state["server"], "rep": state.get("rep"), "party": state.get("party"), "update": state.get("update"), "whatsnew": state.get("whatsnew"), "ct": contracts.brief(), "version": VERSION, "layout": layout, "layoutError": layout_cache["error"]}
+                       "server": state["server"], "rep": state.get("rep"), "party": state.get("party"), "update": state.get("update"), "whatsnew": state.get("whatsnew"), "ct": contracts.brief(), "team": share.view(), "version": VERSION, "layout": layout, "layoutError": layout_cache["error"]}
             return self.send(200, out)
         self.send(404, {"error": "not found"})
 
@@ -563,10 +628,24 @@ class Handler(BaseHTTPRequestHandler):
         raw = self.rfile.read(min(size, 1000)) if size <= 1000 else b""
         if size > 1000:
             self.close_connection = True   # too big to be ours: don't try to reuse this connection
-        if not self.paired() or self.path not in ("/press", "/rep/read", "/rep/save", "/rep/manual", "/game/path", "/update/apply", "/update/check", "/whatsnew/dismiss", "/report/copy", "/report/send", "/bp/own"):
+        if not self.paired() or self.path not in ("/press", "/rep/read", "/rep/save", "/rep/manual", "/game/path", "/update/apply", "/update/check", "/whatsnew/dismiss", "/report/copy", "/report/send", "/bp/own", "/tel/pass", "/team/new", "/team/join", "/team/leave", "/team/set"):
             return self.send(403, {"error": "forbidden"})
         try:
             body = json.loads(raw)
+            if self.path == "/team/new":   # share with friends: make a friend code and start
+                dbg("team: started a new code")
+                return self.send(200, share.start())
+            if self.path == "/team/join":
+                dbg("team: joined a code")
+                return self.send(200, share.start(str(body.get("code", ""))[:40]))
+            if self.path == "/team/leave":
+                dbg("team: stopped sharing")
+                return self.send(200, share.stop())
+            if self.path == "/team/set":   # which things to share
+                return self.send(200, share.set_cats({k: bool(body.get(k)) for k in share.CATS if k in body}))
+            if self.path == "/tel/pass":   # the game's telemetry passphrase, typed or pasted on this PC
+                dbg("telemetry passphrase saved")   # paired devices only (checked above): the Edge, a browser or the tablet
+                return self.send(200, save_passphrase(body.get("pass", "")))
             if self.path == "/bp/own":   # tick or untick a blueprint by hand
                 return self.send(200, bp.tick(str(body["name"])[:120], bool(body.get("on"))))
             if self.path == "/rep/manual":   # a rank the player typed in, for when the screen reader or the logs can't help
@@ -735,6 +814,7 @@ def main():
         if log:
             print("Game.log:", log)
             actionmaps["path"] = log.parent / "user/client/0/Profiles/default/actionmaps.xml"
+            ATTRS[0] = log.parent / "user/client/0/Profiles/default/attributes.xml"
             threading.Thread(target=rep.run, args=(state, log), daemon=True).start()
             threading.Thread(target=party.run, args=(state, log), daemon=True).start()
             threading.Thread(target=rewards.seed, args=(log.parent,), daemon=True).start()
@@ -748,6 +828,8 @@ def main():
         threading.Thread(target=watch_code, daemon=True).start()
         threading.Thread(target=updater.run, args=(state, lock, VERSION, dbg), daemon=True).start()
         threading.Thread(target=watch_memory, daemon=True).start()
+    share.configure(ROOT / ".tmp")
+    threading.Thread(target=share.run, args=(state, lock), daemon=True).start()
     # On Windows SO_REUSEADDR lets two helpers share the port and answer in turns (flickering panel), so don't set it.
     ThreadingHTTPServer.allow_reuse_address = sys.platform != "win32"
     for attempt in range(20):

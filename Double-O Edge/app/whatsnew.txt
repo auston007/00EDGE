@@ -1,1 +1,3 @@
-Contracts: the Open list now matches mobiGlas after a server hop, contracts you were dropped from move to Failed / left
+5.0 support: the Edge now sends the game's telemetry passphrase (read from your game profile by itself, or typed into a box if needed)
+New TEAM screen: share vitals, ship, location and contract with friends using a friend code
+SHIP button moved into the top row, EVA screen removed (EVA uses ON FOOT)
