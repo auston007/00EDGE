@@ -213,16 +213,18 @@ def descriptions():
 crew_seen = {}   # mission id -> last crew list seen, so a finished contract still shows who was on it
 
 
-def with_descriptions(crew=None, now=None):
+def with_descriptions(crew=None, now=None, shared=None):
     """crew: everyone who joined each mission (kept for finished ones). now: who is on each mission right now."""
     out = summary()
     crew_seen.update(crew or {})
     d = descriptions()
     for row in out["active"]:
         row["crew"] = (now or {}).get(row.get("id")) or []
+        row["sharedBy"] = (shared or {}).get(row.get("id")) or ""
         row["left"] = [n for n in (crew_seen.get(row.get("id")) or []) if n not in row["crew"]]   # were on it, are not now
     for row in out["recent"]:
         row["crew"] = crew_seen.get(row.get("id")) or []
+        row["sharedBy"] = (shared or {}).get(row.get("id")) or ""
     for row in out["active"] + out["recent"]:
         row["description"] = d.get(row.get("defid")) or ""
     return out

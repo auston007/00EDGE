@@ -266,7 +266,7 @@ function drawContracts(){
       line("Description",e.description||"");
       line(ctSel==="open"?"On it now":"Crew",(e.crew&&e.crew.length)?e.crew.join(", "):ctSel==="open"&&e.left&&e.left.length?"nobody else":"");
       if(ctSel==="open"&&e.left&&e.left.length)line("Left",e.left.join(", "));
-      line("Shared",e.shared?"Shared with you by another player":"");
+      line("Shared by",e.sharedBy||(e.shared?"another player":""));
       line("Reward",[e.rep,e.bp?"Blueprint":""].filter(Boolean).join(" · ")||"");
       line("Objective",e.objective||(ctSel==="open"?"No objective shown":""));
       line("Accepted",e.since?String(e.since).replace("T"," ").slice(0,19):"");

@@ -568,7 +568,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/contracts":   # open contracts and how many were finished this game session
             if not self.paired():
                 return self.send(403, {"error": "forbidden"})
-            return self.send(200, contracts.with_descriptions((state.get("party") or {}).get("crew"), (state.get("party") or {}).get("now")))
+            return self.send(200, contracts.with_descriptions((state.get("party") or {}).get("crew"), (state.get("party") or {}).get("now"), (state.get("party") or {}).get("sharedBy")))
         if self.path == "/blueprints" or self.path.startswith("/blueprints/f/"):   # blueprints by faction, with owned marks
             if not self.paired():
                 return self.send(403, {"error": "forbidden"})

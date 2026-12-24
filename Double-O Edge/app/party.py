@@ -9,16 +9,17 @@ from sctel import schema
 
 NAMES = schema.LOCAL / "names.json"
 STAMP = re.compile(rb"^<(\d{4}-\d\d-\d\dT[\d:.]+Z)>")
-MARKER = re.compile(rb"CPartyMarkerComponent \w+> (Streamed in|Streaming out) party marker id \d+\. TrackedEntityId: (2\d{10,11})")
-JOINED = re.compile(rb"<PlayerJoined>.*?mission_id ([0-9a-f-]+) - player_id (2\d{10,11})")
-LEFT = re.compile(rb"<PlayerLeft>.*?mission_id ([0-9a-f-]+) - player_id (2\d{10,11})")
+MARKER = re.compile(rb"CPartyMarkerComponent \w+> (Streamed in|Streaming out) party marker id \d+\. TrackedEntityId: (\d{10,13})")
+JOINED = re.compile(rb"<PlayerJoined>.*?mission_id ([0-9a-f-]+) - player_id (\d{10,13})")
+LEFT = re.compile(rb"<PlayerLeft>.*?mission_id ([0-9a-f-]+) - player_id (\d{10,13})")
+SHARED = re.compile(rb"<MissionShared>.*?ownerId\[(\d{10,13})\] - missionId\[([0-9a-f-]+)\]")
 ENDED = re.compile(rb"<EndMission>.*?MissionId\[([0-9a-f-]+)\]")
-NAME1 = re.compile(rb"\[([A-Za-z][A-Za-z0-9_-]{2,30})\]\[(2\d{10,11})\]")
-NAME2 = re.compile(rb"ENTITY ATTACHMENT id = (2\d{10,11}) name = (\S+) to unblock removal of parent id = (\d+) name = (\S+)")
-NAME4 = re.compile(rb"(?:child|parent) id = (2\d{10,11}) name = ([A-Za-z][A-Za-z0-9_-]{2,30})(?:\s|$)")
-NAME3 = re.compile(rb"'([A-Za-z][A-Za-z0-9_-]{2,30})' \[(2\d{10,11})\]")
-ME = re.compile(rb"playerId\[(2\d{10,11})\]|Client (2\d{10,11}) accept invitation")
-CHAR = re.compile(rb"AccountLoginCharacterStatus_Character> .*?geid (2\d{10,11}) .*? - name (\S+) - state STATE_CURRENT")
+NAME1 = re.compile(rb"\[([A-Za-z][A-Za-z0-9_-]{2,30})\]\[([2-8]\d{10,11})\]")
+NAME2 = re.compile(rb"ENTITY ATTACHMENT id = ([2-8]\d{10,11}) name = (\S+) to unblock removal of parent id = (\d+) name = (\S+)")
+NAME4 = re.compile(rb"(?:child|parent) id = ([2-8]\d{10,11}) name = ([A-Za-z][A-Za-z0-9_-]{2,30})(?:\s|$)")
+NAME3 = re.compile(rb"'([A-Za-z][A-Za-z0-9_-]{2,30})' \[([2-8]\d{10,11})\]")
+ME = re.compile(rb"playerId\[([2-8]\d{10,11})\]|Client ([2-8]\d{10,11}) accept invitation")
+CHAR = re.compile(rb"AccountLoginCharacterStatus_Character> .*?geid ([2-8]\d{10,11}) .*? - name (\S+) - state STATE_CURRENT")
 NOTE = re.compile(rb'Added notification "(.*)$')
 TEXT = re.compile(rb'^<[^>]+> (.*?): " \[\d+\]')
 
@@ -33,7 +34,7 @@ def _names_from(line, names):
             names[m[1].decode()] = m[2].decode()
     if (m := NAME2.search(line)):
         for pid, nm in ((m[1], m[2]), (m[3], m[4])):
-            if pid.startswith(b"2") and not re.search(rb"_\d{6,}", nm):
+            if pid[:1] in b"2345678" and not re.search(rb"_\d{6,}", nm):
                 names[pid.decode()] = nm.decode()
 
 
@@ -55,6 +56,8 @@ class Party:
         self.leader = None
         self.pending = None               # notification header waiting for its text line
         self.in_party = None
+        self.owner = {}                   # mission id -> player who shared it with you
+        self.left = set()                 # left the party by name; the game still streams their marker out a moment later
 
     def feed(self, line):
         st = STAMP.match(line)
@@ -73,11 +76,22 @@ class Party:
             self.me = (m[1] or m[2]).decode()
             self.markers.pop(self.me, None)
         if b"CPartyMarkerComponent" in line and (m := MARKER.search(line)):
-            self.markers[m[2].decode()] = [m[1] == b"Streamed in", t]
+            pid, here = m[2].decode(), m[1] == b"Streamed in"
+            if here:
+                self.left.discard(pid)
+            if here or pid not in self.left:
+                self.markers[pid] = [here, t]
         elif b"<PlayerJoined>" in line and (m := JOINED.search(line)):
             self.missions[m[1].decode()].add(m[2].decode())
             self.ever[m[1].decode()].add(m[2].decode())
             self.event(t, "mission", m[2].decode(), "joined your mission")
+        elif b"<MissionShared>" in line and (m := SHARED.search(line)):
+            # whoever shared the contract with you is on it too, but the game never sends a "joined" message for them
+            if m[1].decode() != self.me:
+                self.missions[m[2].decode()].add(m[1].decode())
+                self.ever[m[2].decode()].add(m[1].decode())
+                self.owner[m[2].decode()] = m[1].decode()
+                self.event(t, "mission", m[1].decode(), "shared a mission with you")
         elif b"<PlayerLeft>" in line and (m := LEFT.search(line)):
             self.missions[m[1].decode()].discard(m[2].decode())
             self.event(t, "mission", m[2].decode(), "left your mission")
@@ -98,10 +112,17 @@ class Party:
             self.in_party = False
             self.leader = None
             self.markers = {}
+            self.left = set()
             self.events.append({"t": t, "text": "Party disbanded"})
         elif h.startswith("you have joined") and text.lower().startswith("party"):
             self.in_party = True
             self.events.append({"t": t, "text": "You joined a party"})
+        elif " has left the party" in text.lower():   # header "Member Left", text "<name> has left the party." (by name only): drop their card
+            who = text.split(" has left the party")[0].strip()
+            for pid in [k for k, v in self.names.items() if v == who]:
+                self.markers.pop(pid, None)
+                self.left.add(pid)
+            self.events.append({"t": t, "text": who + " left the party"})
         elif h.startswith("new member joined") and "channel" in text:
             self.events.append({"t": t, "text": text.rstrip(".")})
         elif h.startswith("party launch"):
@@ -126,6 +147,7 @@ class Party:
                 "members": sorted(rows.values(), key=lambda r: (order[r["state"]], r["name"].lower())),
                 "events": events[::-1][:8],
                 "crew": {mid: sorted(nm(p) for p in ms if p != self.me) for mid, ms in self.ever.items() if ms},
+                "sharedBy": {mid: nm(p) for mid, p in self.owner.items()},
                 "now": {mid: sorted(nm(p) for p in ms if p != self.me) for mid, ms in self.missions.items() if ms}}
 
 

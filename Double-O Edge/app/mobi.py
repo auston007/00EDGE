@@ -12,8 +12,8 @@ PITCH_X, PITCH_Y = 1.87, 1.91   # tile spacing, in bar widths
 def mint(image):
     r, g, b = image.convert("RGB").split()
     pick = lambda band, lo, hi: band.point(lambda v: 255 if lo <= v <= hi else 0)
-    return ImageChops.multiply(ImageChops.multiply(pick(r, 90, 205), pick(g, 218, 255)),
-                               ImageChops.multiply(pick(b, 175, 248), pick(ImageChops.subtract(g, r), 55, 255)))
+    return ImageChops.multiply(ImageChops.multiply(pick(r, 90, 225), pick(g, 218, 255)),
+                               ImageChops.multiply(pick(b, 175, 248), pick(ImageChops.subtract(g, r), 40, 255)))
 
 
 def shapes(mask):
@@ -54,6 +54,60 @@ def track_right(image, bar):
     return end if end - bar[2] >= 6 else None
 
 
+def stubs(mask):
+    """Thin horizontal mint runs that keep the same left/right edges for 2-12 rows -> [left, top, right, bottom].
+    Unlike shapes() this does not merge with a bright tile outline the stub happens to sit near."""
+    width, height = mask.size
+    data, out, live = mask.tobytes(), [], {}
+    for y in range(height + 1):
+        row = data[y * width:(y + 1) * width] if y < height else b""
+        now = {}
+        for m in re.finditer(rb"\xff{4,}", row):
+            key = (m.start(), m.end())
+            hit = next((k for k in live if abs(k[0] - key[0]) <= 1 and abs(k[1] - key[1]) <= 1), None)
+            now[key] = [live.pop(hit)[0], live.get(hit, [0])[0]] if False else None
+            now[key] = (live[hit][0] if hit else y, hit or key)
+            if hit:
+                live.pop(hit)
+        for k, (top, first) in live.items():
+            if 2 <= y - top <= 12:
+                out.append([first[0], top, first[1], y])
+        live = now
+    return out
+
+
+def short_first_bar(image, found=None):
+    """The very first rank can have just a short mint stub (a few % of progress) followed by a long empty track,
+    which is too short for the grid search. Find a thin mint stub whose track runs on to the right
+    (any shade of blue, so it works over a bright or blurry backdrop) -> (0, progress 0..1), or None."""
+    rgb = image.convert("RGB")
+    best = None
+    for s in stubs(mint(image)):
+        h, w = s[3] - s[1], s[2] - s[0]
+        if not (4 <= w <= 200 and w >= 2 * h):
+            continue
+        y, x0 = (s[1] + s[3]) // 2, s[2] + 3
+        if x0 + 40 >= rgb.width:
+            continue
+        ref = rgb.getpixel((x0, y))
+        if not (ref[2] > ref[0] + 40 and ref[1] > ref[0] + 25):   # a blue-ish track, not the background
+            continue
+        end, miss, x, prev = x0, 0, x0, ref
+        while x < rgb.width and miss < 3:
+            p = rgb.getpixel((x, y))
+            if all(abs(p[i] - ref[i]) <= 24 for i in range(3)) and all(abs(p[i] - prev[i]) <= 8 for i in range(3)):
+                end, miss, prev = x, 0, p   # the track fades slowly; a jump of colour is its end
+            else:
+                miss += 1
+            x += 1
+        total = end - s[0] + 1
+        if total >= 80 and total > w * 1.04:
+            cand = (round(w / total, 3), total)
+            if best is None or cand[1] > best[1]:
+                best = cand
+    return (0, best[0]) if best else None
+
+
 def read(image):
     """-> (full bars, progress 0..1 in the next one), or None when no rank bars are visible."""
     mask = mint(image)
@@ -73,7 +127,7 @@ def read(image):
         if (len(group), w) > (len(best), (best[0][2] - best[0][0]) if best else 0):
             best = group
     if not best:
-        return None
+        return short_first_bar(image, found)
     if len(best) == 1:   # a lone bar: if the empty track continues after it, it is progress in the first rank, not an earned rank
         only = best[0]
         end = track_right(image, only)
