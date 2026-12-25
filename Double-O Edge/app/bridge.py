@@ -40,6 +40,16 @@ try:
 except OSError:
     VERSION = "?"
 UI = ROOT / "ui" / "index.html"   # the panel shown on the Edge; the widget in iCUE just loads it from here
+BOOT = str(int(time.time()))
+
+
+def ui_build():
+    """Changes whenever the helper restarts or the panel file changes, so an open panel reloads itself after an update."""
+    try:
+        s = UI.stat()
+        return "%s-%s-%s" % (BOOT, int(s.st_mtime), s.st_size)
+    except OSError:
+        return BOOT
 
 
 def pairing_code():
@@ -759,7 +769,7 @@ class Handler(BaseHTTPRequestHandler):
                 fresh = time.time() - state["frame_at"] < 3
                 out = {"frame": state["frame"] if fresh else None,
                        "link": state["link"] if fresh or state["link"] != "live" else "data paused",
-                       "server": state["server"], "rep": state.get("rep"), "party": state.get("party"), "update": state.get("update"), "whatsnew": state.get("whatsnew"), "ct": contracts.brief(), "team": share.view(), "version": VERSION, "layout": layout, "layoutError": layout_cache["error"]}
+                       "server": state["server"], "rep": state.get("rep"), "party": state.get("party"), "update": state.get("update"), "whatsnew": state.get("whatsnew"), "ct": contracts.brief(), "team": share.view(), "version": VERSION, "build": ui_build(), "live": updater.live, "ahead": updater.ahead, "layout": layout, "layoutError": layout_cache["error"]}
             return self.send(200, out)
         self.send(404, {"error": "not found"})
 

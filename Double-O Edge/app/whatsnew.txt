@@ -1,2 +1,2 @@
-ON FOOT: new Sign language pop-up (16 signs typed into the game chat)
-SEATED tab gets Shield faces
+Your panel now shows the newest live version next to yours
+The panel reloads itself after an update, no manual refresh needed

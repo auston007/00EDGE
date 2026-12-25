@@ -44,14 +44,86 @@ def newer(a, b):
     return parts(a) > parts(b)
 
 
+live = None    # the newest version number seen on the update address, for the panel to show
+ahead = None   # files here that differ from the live release (None = identical or unknown); the owner's "ready to push?" signal
+
+
+def _strip_testing(buttons):
+    out = []
+    for b in buttons:
+        if b.get("testing"):
+            continue
+        if "popup" in b:
+            b = dict(b, popup=dict(b["popup"], buttons=_strip_testing(b["popup"]["buttons"])))
+        out.append(b)
+    return out
+
+
+def _layout_same(local, live_bytes):
+    a = json.loads(local.decode("utf-8-sig"))
+    a["fixed"] = _strip_testing(a["fixed"])
+    for mode in a["modes"].values():
+        for g in mode["groups"]:
+            g["buttons"] = _strip_testing(g["buttons"])
+    return a == json.loads(live_bytes.decode("utf-8-sig"))
+
+
+def compare(info, base):
+    """Same version as live: are the files here really the same as the release? Testing buttons don't count."""
+    blob = fetch(base + str(info["zip"]).split("/")[-1])
+    if hashlib.sha256(blob).hexdigest() != str(info.get("sha256", "")).lower():
+        return None   # can't trust it: say nothing
+    z = zipfile.ZipFile(io.BytesIO(blob))
+    live_files = {}
+    for member in z.infolist():
+        if member.is_dir():
+            continue
+        name = member.filename.replace("\\", "/")
+        parts = name.split("/")
+        if parts[0].endswith("Double-O Edge") and len(parts) > 1:
+            parts = parts[1:]
+            name = "/".join(parts)
+        if ".tmp" in parts or ".." in parts or parts[-1] in KEEP:
+            continue
+        if parts[0] in ("app", "Quartermaster", "Shopping List") or name in OK_TOP or name == "layout.json":
+            live_files[name] = z.read(member)
+    diff = []
+    for name, data in live_files.items():
+        try:
+            mine = (TOP / name).read_bytes()
+        except OSError:
+            diff.append(name)
+            continue
+        if name == "layout.json":
+            try:
+                if not _layout_same(mine, data):
+                    diff.append(name)
+            except Exception:
+                pass
+        elif mine != data:
+            diff.append(name)
+    for sub in ("app", "app/ui"):   # a brand new file here that the release doesn't have
+        for f in (TOP / sub).glob("*"):
+            if f.is_file() and f.suffix in (".py", ".html", ".js", ".css", ".ps1") and (sub + "/" + f.name) not in live_files:
+                diff.append(sub + "/" + f.name)
+    return diff or None
+
+
 def check(current):
     """The newest release if it is newer than ours, else None."""
+    global live, ahead
     base = base_url()
     if not base:
         return None
     info = json.loads(fetch(base + "latest.json", 100_000))
+    live = str(info["version"])
     if not newer(info["version"], current):
+        try:
+            ahead = ["version"] if newer(current, info["version"]) else compare(info, base)
+        except Exception:
+            ahead = None
         return None
+    ahead = None
     return {"version": str(info["version"]), "notes": str(info.get("notes", ""))[:400]}
 
 

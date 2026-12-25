@@ -1,8 +1,8 @@
 {
-  "version": "1.6.9",
-  "notes": "ON FOOT: new Sign language pop-up (16 signs typed into the game chat) | SEATED tab gets Shield faces",
-  "zip": "Double-O-Edge-patch-1.6.9.zip",
-  "sha256": "9f5fcfba7eaf0ea92a87f4ca6a3854de6c99df7b5aa230dad1fc2f32ee39b7df",
+  "version": "1.6.10",
+  "notes": "Your panel now shows the newest live version next to yours | The panel reloads itself after an update, no manual refresh needed",
+  "zip": "Double-O-Edge-patch-1.6.10.zip",
+  "sha256": "412ea31ddf82256bfebd46972aa82cfc389a24ea2400580dbb6f530090faf111",
   "layout": true,
   "layout_since": "1.6.9"
 }

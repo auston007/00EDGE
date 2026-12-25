@@ -645,7 +645,7 @@ function render(){
   let title=m?m.title:mode==="team"?"TEAM":mode==="rep"?"REPUTATION":mode==="lists"?"QUARTERMASTER":mode==="rewards"?"REWARDS":mode==="blueprints"?"BLUEPRINTS":mode==="recap"?"RECAP":mode==="rephist"?"REP HISTORY":mode==="contracts"?"CONTRACTS":mode==="weapons"?"WEAPONS":mode==="ship"?"SHIP SYSTEMS":mode==="report"?"REPORT AN ISSUE":mode==="party"?"PARTY (BETA)":mode;
   if(mode==="pilot"&&!lockMode&&st.is_landed)title="PILOT SEAT · LANDED";
   $("mode").textContent=f||lockMode?title:"WAITING";
-  $("sub").textContent=(lockMode?"LOCKED · ":"AUTO · ")+data.link+(data.version?" · v"+data.version:"");
+  $("sub").textContent=(lockMode?"LOCKED · ":"AUTO · ")+data.link+(data.version?" · v"+data.version+(data.live?(data.ahead?" · AHEAD OF LIVE (unpushed changes)":data.live===data.version?" (latest)":" · LATEST v"+data.live):""):"");
   const s=data.server||{};
   let time=null;if(s.joined){const sec=Math.max(0,(Date.now()-Date.parse(s.joined))/1000);time=Math.floor(sec/3600)+"h "+String(Math.floor(sec/60%60)).padStart(2,"0")+"m"}
   rows("server",[["Region",s.region],["Shard",s.shard],["Address",s.ip?s.ip+":"+s.port:null],["On shard",time],["Build",s.build]]);
@@ -730,6 +730,7 @@ function housekeeping(){
   if(now-heapAt>600000){heapAt=now;fetch(BRIDGE+"/ui/hash?heap="+Math.round(mem)).catch(()=>{})}
   if(mem>200||now-born>6*3600*1000)location.reload();
 }
+let myBuild=null;   // which build of the helper and panel this page started with; a different one means an update landed: reload
 async function poll(){
   let next=500;
   try{
@@ -737,7 +738,7 @@ async function poll(){
     const r=await fetch(BRIDGE+"/state",{headers:{"X-00Edge-Key":code()},signal:ctl.signal});
     if(r.status===403){clearTimeout(stop);wait("PAIR ME","Type the pairing code from the PC window into this widget's settings");next=2000}
     else{const t=await r.text();clearTimeout(stop);
-      if(t!==lastText||Date.now()-renderedAt>5000){lastText=t;renderedAt=Date.now();data=JSON.parse(t);render()}}
+      if(t!==lastText||Date.now()-renderedAt>5000){lastText=t;renderedAt=Date.now();data=JSON.parse(t);if(data.build){if(myBuild&&myBuild!==data.build){location.reload();return}myBuild=data.build}render()}}
   }catch(e){lastText="";wait("OFFLINE","Start Double-O Edge on the PC");next=2000}
   housekeeping();
   setTimeout(poll,next);
