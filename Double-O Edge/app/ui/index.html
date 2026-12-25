@@ -547,7 +547,7 @@ function drawReport(){
   const t=tabletBox();t.style.flex="1.1";t.style.overflow="auto";
   g.className="";g.replaceChildren(a,t,b);
 }
-let tabletMsg="";
+let tabletMsg="",tabletClick=0;
 function tabletBox(){
   const t=el("div",null,"box group");t.style.cssText+=";display:flex;flex-direction:column;gap:.3vw;min-width:0";
   const draw=async()=>{
@@ -572,11 +572,15 @@ function tabletBox(){
     btn.onclick=async()=>{
       btn.disabled=true;
       const r=await repCall(ready?"/tablet/off":"/tablet/setup",{});
+      if(!ready)tabletClick=Date.now();
       tabletMsg=r.error?r.error:ready?"Turned off. The panel reconnects in a few seconds.":r.prompt?"Windows will ask you a question on this PC: click YES. Then wait about 10 seconds here.":"Setting up. Wait about 10 seconds here.";
       draw()};
     btn.style.cssText+=";min-height:3vw;font-size:1.1vw";rows.push(btn);
     if(!ready&&!j.on||!ready&&!fw){const h=el("p","One button does everything. If a Windows window asks a question, click Yes.");h.style.cssText="font-size:.9vw;margin:0";rows.push(h)}
     if(tabletMsg){const m=el("div",tabletMsg,"rptmsg");rows.push(m)}
+    if(j.windows&&!fw&&tabletClick&&Date.now()-tabletClick>12000){   // asked a while ago and Windows still says no
+      const w=el("div","No Windows question showing? 1) Look at the taskbar for a flashing shield or window, click it and choose YES. 2) Still nothing: open the folder Double-O Edge > app and double-click Open tablet port.vbs, click OK, then YES."+(j.asked===null||j.asked===undefined?"":" (Windows code "+j.asked+")"));
+      w.style.cssText="font-size:.85vw;color:#ffcf6a;line-height:1.3";rows.push(w)}
     t.replaceChildren(...rows);setTimeout(draw,3000)};
   setTimeout(draw,50);return t;
 }

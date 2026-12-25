@@ -1,3 +1,2 @@
-Tablet: new TABLET OR ANOTHER PC box on the REPORT ISSUE screen, one button turns on tablet access and asks Windows to let your home network in, then shows the address and code
-Tablet: Enable tablet access.vbs and the new app/Open tablet port.vbs open the Windows firewall port for your home network only
-Fixes 'site can't be found' on a tablet or another PC
+Tablet: the Windows question now opens in a visible window, and if Windows still says no after 12 seconds the box shows what to do (check the taskbar, or run app/Open tablet port.vbs)
+Tablet box shows Windows' answer code so a failed firewall step can be diagnosed

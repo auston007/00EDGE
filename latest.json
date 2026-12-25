@@ -1,8 +1,8 @@
 {
-  "version": "1.6.2",
-  "notes": "Tablet: new TABLET OR ANOTHER PC box on the REPORT ISSUE screen, one button turns on tablet access and asks Windows to let your home network in, then shows the address and code | Tablet: Enable tablet access.vbs and the new app/Open tablet port.vbs open the Windows firewall port for your home network only | Fixes 'site can't be found' on a tablet or another PC",
-  "zip": "Double-O-Edge-patch-1.6.2.zip",
-  "sha256": "7d53620fd0c62d70a9527ab8faef7a4e7f91209203a1e9a55f58f50fc28f9e55",
+  "version": "1.6.3",
+  "notes": "Tablet: the Windows question now opens in a visible window, and if Windows still says no after 12 seconds the box shows what to do (check the taskbar, or run app/Open tablet port.vbs) | Tablet box shows Windows' answer code so a failed firewall step can be diagnosed",
+  "zip": "Double-O-Edge-patch-1.6.3.zip",
+  "sha256": "345abf604401258c2736027a2093fe7e6ef1380c597dd89a6f02d6fc5bb84542",
   "layout": true,
   "layout_since": "1.6.0"
 }

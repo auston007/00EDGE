@@ -325,19 +325,30 @@ def firewall_rule():
 
 
 def open_firewall():
-    """Ask Windows (it shows its own Yes/No prompt on this PC) to allow port 8777 from the home network only."""
+    """Ask Windows (it shows its own Yes/No prompt on this PC) to allow port 8777 from the home network only.
+    Returns Windows' answer code (above 32 means the request was handed over), or None when not on Windows."""
     if sys.platform != "win32":
-        return False
+        return None
     import ctypes
-    args = ('/c netsh advfirewall firewall delete rule name="%s" >nul 2>&1 & netsh advfirewall firewall add rule name="%s" '
-            'dir=in action=allow protocol=TCP localport=8777 profile=any remoteip=localsubnet') % (FW_NAME, FW_NAME)
+    args = ('/c title Double-O Edge: letting your home network in & netsh advfirewall firewall delete rule name="%s" >nul 2>&1 & '
+            'netsh advfirewall firewall add rule name="%s" dir=in action=allow protocol=TCP localport=8777 profile=any remoteip=localsubnet '
+            '& echo. & echo You can close this window. & timeout /t 6 >nul') % (FW_NAME, FW_NAME)
     _fw_cache[0] = 0.0
-    return ctypes.windll.shell32.ShellExecuteW(None, "runas", "cmd.exe", args, None, 0) > 32
+    try:
+        code = int(ctypes.windll.shell32.ShellExecuteW(None, "runas", "cmd.exe", args, None, 1))   # 1 = visible, so the person sees it run
+    except Exception as e:
+        dbg("open_firewall failed: %r" % (e,))
+        code = -1
+    _fw_last[:] = [code, time.time()]
+    return code
+
+
+_fw_last = [None, 0.0]
 
 
 def tablet_status(server):
     return {"on": bool(server.lan), "url": tablet_url(), "code": server.code if server.lan else "", "firewall": firewall_rule(),
-            "windows": sys.platform == "win32"}
+            "windows": sys.platform == "win32", "asked": _fw_last[0], "askedAgo": round(time.time() - _fw_last[1]) if _fw_last[1] else None}
 
 
 LOGIN_PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Double-O Edge</title>
@@ -684,7 +695,8 @@ class Handler(BaseHTTPRequestHandler):
                 asked = False
                 if firewall_rule() is False:
                     asked = open_firewall()
-                    dbg("tablet access: asked Windows to open port 8777 -> %s" % asked)
+                    dbg("tablet access: asked Windows to open port 8777 -> code %s" % asked)
+                    asked = bool(asked and asked > 32)
                 if not self.server.lan:
                     LAN.write_text("", encoding="ascii")
                     dbg("tablet access: on")
