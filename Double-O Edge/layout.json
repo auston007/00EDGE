@@ -1,719 +1,610 @@
 {
-  "fixed": [
-    {
-      "label": "Blueprints",
-      "key": "f9",
-      "view": "blueprints"
-    },
-    {
-      "label": "Contracts",
-      "key": "y",
-      "view": "contracts"
-    },
-    {
-      "label": "Quartermaster",
-      "key": "f4",
-      "view": "lists"
-    },
-    {
-      "label": "Rewards",
-      "key": "f11",
-      "view": "rewards"
-    }
-  ],
-  "modes": {
-    "pilot": {
-      "title": "FLYING",
-      "groups": [
-        {
-          "title": "Flight",
-          "buttons": [
-            {
-              "label": "Systems ready",
-              "key": "ralt+r",
-              "action": "spaceship_general/v_flightready"
-            },
-            {
-              "label": "Landing gear",
-              "key": "n",
-              "action": "spaceship_movement/v_toggle_landing_system",
-              "state": "vehicle.state.flight.state.gear~STATE_DEPLOY"
-            },
-            {
-              "label": "Autoland",
-              "key": "n",
-              "action": "spaceship_movement/v_autoland",
-              "hold": 1500
-            },
-            {
-              "label": "Request landing",
-              "key": "lalt+n",
-              "action": "spaceship_movement/v_atc_request"
-            },
-            {
-              "label": "SCM / NAV",
-              "key": "b",
-              "action": "spaceship_movement/v_master_mode_cycle_long",
-              "hold": 1200
-            },
-            {
-              "label": "Coupled",
-              "key": "c",
-              "action": "spaceship_movement/v_ifcs_vector_decoupling_toggle",
-              "state": "vehicle.state.flight.settings.ifcs_coupled.active"
-            },
-            {
-              "label": "Cruise",
-              "key": "lalt+c",
-              "action": "spaceship_movement/v_ifcs_throttle_swap_mode",
-              "state": "vehicle.state.flight.settings.ifcs_cruise_mode.active"
-            },
-            {
-              "label": "VTOL",
-              "key": "k",
-              "action": "spaceship_movement/v_vtol_toggle",
-              "state": "vehicle.state.flight.state.vtol~STATE_DEPLOY"
-            }
-          ]
-        },
-        {
-          "title": "Power",
-          "buttons": [
-            {
-              "label": "All",
-              "key": "u",
-              "action": "spaceship_power/v_power_toggle",
-              "state": "vehicle.state.power.powerplants"
-            },
-            {
-              "label": "Thrusters",
-              "key": "i",
-              "action": "spaceship_power/v_power_toggle_thrusters",
-              "state": "vehicle.state.power.engines"
-            },
-            {
-              "label": "Shields",
-              "key": "o",
-              "action": "spaceship_power/v_power_toggle_shields",
-              "state": "vehicle.state.power.shield_generators"
-            },
-            {
-              "label": "Weapons",
-              "key": "p",
-              "action": "spaceship_power/v_power_toggle_weapons",
-              "state": "vehicle.state.power.weapons"
-            },
-            {
-              "label": "+ Weapons",
-              "key": "f5",
-              "action": "spaceship_power/v_engineering_assignment_weapons_increase"
-            },
-            {
-              "label": "+ Engines",
-              "key": "f6",
-              "action": "spaceship_power/v_engineering_assignment_engine_increase"
-            },
-            {
-              "label": "+ Shields",
-              "key": "f7",
-              "action": "spaceship_power/v_engineering_assignment_shields_increase"
-            },
-            {
-              "label": "Reset",
-              "key": "f8",
-              "action": "spaceship_power/v_engineering_assignment_reset"
-            },
-            {
-              "label": "Shield faces",
-              "key": "num5",
-              "wide": true,
-              "popup": {
-                "title": "SHIELD FACES",
-                "buttons": [
-                  {
-                    "label": "Front",
-                    "key": "num8",
-                    "action": "spaceship_defensive/v_shield_raise_level_forward"
-                  },
-                  {
-                    "label": "Rear",
-                    "key": "num2",
-                    "action": "spaceship_defensive/v_shield_raise_level_back"
-                  },
-                  {
-                    "label": "Left",
-                    "key": "num4",
-                    "action": "spaceship_defensive/v_shield_raise_level_left"
-                  },
-                  {
-                    "label": "Right",
-                    "key": "num6",
-                    "action": "spaceship_defensive/v_shield_raise_level_right"
-                  },
-                  {
-                    "label": "Reset",
-                    "key": "num5",
-                    "action": "spaceship_defensive/v_shield_reset_level"
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "title": "Combat",
-          "buttons": [
-            {
-              "label": "Decoy",
-              "key": "h",
-              "action": "spaceship_defensive/v_weapon_countermeasure_decoy_launch",
-              "count": "DECOY"
-            },
-            {
-              "label": "Noise",
-              "key": "j",
-              "action": "spaceship_defensive/v_weapon_countermeasure_noise_launch",
-              "count": "NOISE"
-            },
-            {
-              "label": "Gimbal",
-              "key": "g",
-              "action": "spaceship_weapons/v_weapon_gimbals_state_toggle",
-              "state": "weapons.settings.gimbals_locked"
-            },
-            {
-              "label": "Target",
-              "key": "t",
-              "action": "spaceship_targeting_advanced/v_target_cycle_in_view_fwd"
-            },
-            {
-              "label": "Next hostile",
-              "key": "5",
-              "action": "spaceship_targeting_advanced/v_target_cycle_hostile_fwd"
-            },
-            {
-              "label": "Next attacker",
-              "key": "4",
-              "action": "spaceship_targeting_advanced/v_target_cycle_attacker_fwd"
-            },
-            {
-              "label": "Ping",
-              "key": "tab",
-              "action": "spaceship_radar/v_invoke_ping",
-              "hold": 1500
-            },
-            {
-              "label": "Headlights",
-              "key": "l",
-              "action": "lights_controller/v_lights",
-              "state": "vehicle.state.lights_enabled"
-            }
-          ]
-        }
-      ]
-    },
-    "turret": {
-      "title": "TURRET",
-      "groups": [
-        {
-          "title": "Turret",
-          "buttons": [
-            {
-              "label": "Gyro stab",
-              "key": "e",
-              "action": "turret_movement/turret_gyromode"
-            },
-            {
-              "label": "Mouse mode",
-              "key": "q",
-              "action": "turret_movement/turret_mouse_mode_cycle"
-            },
-            {
-              "label": "Recenter",
-              "key": "c",
-              "action": "turret_advanced/turret_recenter",
-              "hold": 1000
-            },
-            {
-              "label": "Move position",
-              "key": "s",
-              "action": "turret_advanced/turret_change_position"
-            },
-            {
-              "label": "Prev turret",
-              "key": "a",
-              "action": "turret_movement/turret_remote_cycle_prev"
-            },
-            {
-              "label": "Next turret",
-              "key": "d",
-              "action": "turret_movement/turret_remote_cycle_next"
-            },
-            {
-              "label": "Exit remote",
-              "key": "y",
-              "action": "turret_movement/turret_remote_exit"
-            },
-            {
-              "label": "Night vision",
-              "key": "ralt+l",
-              "action": "seat_general/v_light_amplification_toggle",
-              "state": "turret.light_amplification"
-            }
-          ]
-        },
-        {
-          "title": "Targeting",
-          "buttons": [
-            {
-              "label": "Target",
-              "key": "t",
-              "action": "spaceship_targeting_advanced/v_target_cycle_in_view_fwd"
-            },
-            {
-              "label": "Auto target",
-              "key": "t",
-              "hold": 700,
-              "action": "spaceship_targeting/v_auto_targeting_toggle_long"
-            },
-            {
-              "label": "Next hostile",
-              "key": "5",
-              "action": "spaceship_targeting_advanced/v_target_cycle_hostile_fwd"
-            },
-            {
-              "label": "Next attacker",
-              "key": "4",
-              "action": "spaceship_targeting_advanced/v_target_cycle_attacker_fwd"
-            },
-            {
-              "label": "Subtarget",
-              "key": "r",
-              "action": "spaceship_targeting_advanced/v_target_cycle_subitem_fwd"
-            },
-            {
-              "label": "Pin 1",
-              "key": "lalt+1",
-              "action": "spaceship_targeting/v_target_toggle_pin_index_1"
-            },
-            {
-              "label": "Unlock",
-              "key": "lalt+t",
-              "action": "spaceship_targeting/v_target_unlock"
-            },
-            {
-              "label": "Look ahead",
-              "key": "lalt+l",
-              "action": "spaceship_targeting/v_look_ahead_enable"
-            },
-            {
-              "label": "Scan mode",
-              "key": "v",
-              "action": "seat_general/v_toggle_scan_mode"
-            }
-          ]
-        }
-      ]
-    },
-    "seat": {
-      "title": "SEATED",
-      "groups": [
-        {
-          "title": "Seat",
-          "buttons": [
-            {
-              "label": "Lights",
-              "key": "l",
-              "action": "lights_controller/v_lights",
-              "state": "vehicle.state.lights_enabled"
-            },
-            {
-              "label": "Port locks",
-              "key": "ralt+k",
-              "action": [
-                "vehicle_general/v_toggle_all_portlocks",
-                "spaceship_general/v_toggle_all_portlocks"
-              ]
-            },
-            {
-              "label": "Scan mode",
-              "key": "v",
-              "action": "seat_general/v_toggle_scan_mode"
-            },
-            {
-              "label": "Operator mode",
-              "key": "m",
-              "action": [
-                "seat_general/v_toggle_mining_mode",
-                "seat_general/v_toggle_salvage_mode",
-                "seat_general/v_toggle_refuel_mode"
-              ]
-            },
-            {
-              "label": "Look behind",
-              "key": "comma",
-              "action": "seat_general/v_view_look_behind",
-              "hold": 1500
-            },
-            {
-              "label": "Emergency exit",
-              "key": "lshift+u",
-              "action": "seat_general/v_emergency_exit",
-              "hold": 300
-            }
-          ]
-        }
-      ]
-    },
-    "on_foot": {
-      "title": "ON FOOT",
-      "groups": [
-        {
-          "title": "On foot",
-          "buttons": [
-            {
-              "label": "Flashlight",
-              "key": "t",
-              "action": "player/toggle_flashlight"
-            },
-            {
-              "label": "Inventory",
-              "key": "i",
-              "action": "player_choice/pc_pit_inventory"
-            },
-            {
-              "label": "Consumables",
-              "key": "4",
-              "action": "player_choice/pc_qs_consumables",
-              "hold": 1500
-            },
-            {
-              "label": "Helmet",
-              "key": "ralt+h",
-              "action": "player/toggleEquipHelmet",
-              "hold": 800
-            },
-            {
-              "label": "Thought menu",
-              "key": "lalt+f",
-              "action": "player_choice/pc_personal_thought"
-            },
-            {
-              "label": "mobiGlas",
-              "key": "f1",
-              "action": "player/mobiglas"
-            },
-            {
-              "label": "Emotes",
-              "key": "f12",
-              "wide": true,
-              "popup": {
-                "title": "EMOTES (tap again for a different one)",
-                "buttons": [
-                  {
-                    "label": "Sit",
-                    "key": "f12",
-                    "say": "/sit",
-                    "id": "emote:/sit"
-                  },
-                  {
-                    "label": "Stand",
-                    "key": "f12",
-                    "say": "/stand",
-                    "id": "emote:/stand"
-                  },
-                  {
-                    "label": "Sleep",
-                    "key": "f12",
-                    "say": "/sleep",
-                    "id": "emote:/sleep"
-                  },
-                  {
-                    "label": "At ease",
-                    "key": "f12",
-                    "say": "/atease",
-                    "id": "emote:/atease"
-                  },
-                  {
-                    "label": "Attention",
-                    "key": "f12",
-                    "say": "/attention",
-                    "id": "emote:/attention"
-                  },
-                  {
-                    "label": "Agree",
-                    "key": "f12",
-                    "say": "/agree",
-                    "id": "emote:/agree"
-                  },
-                  {
-                    "label": "Angry",
-                    "key": "f12",
-                    "say": "/angry",
-                    "id": "emote:/angry"
-                  },
-                  {
-                    "label": "Blah",
-                    "key": "f12",
-                    "say": "/blah",
-                    "id": "emote:/blah"
-                  },
-                  {
-                    "label": "Bored",
-                    "key": "f12",
-                    "say": "/bored",
-                    "id": "emote:/bored"
-                  },
-                  {
-                    "label": "Bow",
-                    "key": "f12",
-                    "say": "/bow",
-                    "id": "emote:/bow"
-                  },
-                  {
-                    "label": "Burp",
-                    "key": "f12",
-                    "say": "/burp",
-                    "id": "emote:/burp"
-                  },
-                  {
-                    "label": "Cheer",
-                    "key": "f12",
-                    "say": "/cheer",
-                    "id": "emote:/cheer"
-                  },
-                  {
-                    "label": "Chicken",
-                    "key": "f12",
-                    "say": "/chicken",
-                    "id": "emote:/chicken"
-                  },
-                  {
-                    "label": "Clap",
-                    "key": "f12",
-                    "say": "/clap",
-                    "id": "emote:/clap"
-                  },
-                  {
-                    "label": "Come",
-                    "key": "f12",
-                    "say": "/come",
-                    "id": "emote:/come"
-                  },
-                  {
-                    "label": "Cry",
-                    "key": "f12",
-                    "say": "/cry",
-                    "id": "emote:/cry"
-                  },
-                  {
-                    "label": "Dance",
-                    "key": "f12",
-                    "say": "/dance",
-                    "id": "emote:/dance"
-                  },
-                  {
-                    "label": "Failure",
-                    "key": "f12",
-                    "say": "/failure",
-                    "id": "emote:/failure"
-                  },
-                  {
-                    "label": "Flex",
-                    "key": "f12",
-                    "say": "/flex",
-                    "id": "emote:/flex"
-                  },
-                  {
-                    "label": "Flirt",
-                    "key": "f12",
-                    "say": "/flirt",
-                    "id": "emote:/flirt"
-                  },
-                  {
-                    "label": "Gasp",
-                    "key": "f12",
-                    "say": "/gasp",
-                    "id": "emote:/gasp"
-                  },
-                  {
-                    "label": "Gloat",
-                    "key": "f12",
-                    "say": "/gloat",
-                    "id": "emote:/gloat"
-                  },
-                  {
-                    "label": "Greet",
-                    "key": "f12",
-                    "say": "/greet",
-                    "id": "emote:/greet"
-                  },
-                  {
-                    "label": "Laugh",
-                    "key": "f12",
-                    "say": "/laugh",
-                    "id": "emote:/laugh"
-                  },
-                  {
-                    "label": "Point",
-                    "key": "f12",
-                    "say": "/point",
-                    "id": "emote:/point"
-                  },
-                  {
-                    "label": "Rude",
-                    "key": "f12",
-                    "say": "/rude",
-                    "id": "emote:/rude"
-                  },
-                  {
-                    "label": "Salute",
-                    "key": "f12",
-                    "say": "/salute",
-                    "id": "emote:/salute"
-                  },
-                  {
-                    "label": "Smell",
-                    "key": "f12",
-                    "say": "/smell",
-                    "id": "emote:/smell"
-                  },
-                  {
-                    "label": "Threaten",
-                    "key": "f12",
-                    "say": "/threaten",
-                    "id": "emote:/threaten"
-                  },
-                  {
-                    "label": "Wait",
-                    "key": "f12",
-                    "say": "/wait",
-                    "id": "emote:/wait"
-                  },
-                  {
-                    "label": "Wave",
-                    "key": "f12",
-                    "say": "/wave",
-                    "id": "emote:/wave"
-                  },
-                  {
-                    "label": "Whistle",
-                    "key": "f12",
-                    "say": "/whistle",
-                    "id": "emote:/whistle"
-                  },
-                  {
-                    "label": "Sign language",
-                    "key": "f12",
-                    "wide": true,
-                    "popup": {
-                      "title": "SIGN LANGUAGE EMOTES",
-                      "buttons": [
-                        {
-                          "label": "Hello",
-                          "key": "f12",
-                          "say": "/asl_hello",
-                          "id": "emote:/asl_hello"
-                        },
-                        {
-                          "label": "Goodbye",
-                          "key": "f12",
-                          "say": "/asl_goodbye",
-                          "id": "emote:/asl_goodbye"
-                        },
-                        {
-                          "label": "Yes",
-                          "key": "f12",
-                          "say": "/asl_yes",
-                          "id": "emote:/asl_yes"
-                        },
-                        {
-                          "label": "No",
-                          "key": "f12",
-                          "say": "/asl_no",
-                          "id": "emote:/asl_no"
-                        },
-                        {
-                          "label": "Thanks",
-                          "key": "f12",
-                          "say": "/asl_thanks",
-                          "id": "emote:/asl_thanks"
-                        },
-                        {
-                          "label": "Sit down",
-                          "key": "f12",
-                          "say": "/asl_sitdown",
-                          "id": "emote:/asl_sitdown"
-                        },
-                        {
-                          "label": "Meet you",
-                          "key": "f12",
-                          "say": "/asl_meetyou",
-                          "id": "emote:/asl_meetyou"
-                        },
-                        {
-                          "label": "Love you",
-                          "key": "f12",
-                          "say": "/asl_loveyou",
-                          "id": "emote:/asl_loveyou"
-                        },
-                        {
-                          "label": "Can't hear",
-                          "key": "f12",
-                          "say": "/asl_canthear",
-                          "id": "emote:/asl_canthear"
-                        },
-                        {
-                          "label": "Angry",
-                          "key": "f12",
-                          "say": "/asl_angry",
-                          "id": "emote:/asl_angry"
-                        },
-                        {
-                          "label": "Bored",
-                          "key": "f12",
-                          "say": "/asl_bored",
-                          "id": "emote:/asl_bored"
-                        },
-                        {
-                          "label": "Blah",
-                          "key": "f12",
-                          "say": "/asl_blah",
-                          "id": "emote:/asl_blah"
-                        },
-                        {
-                          "label": "Sad",
-                          "key": "f12",
-                          "say": "/asl_sad",
-                          "id": "emote:/asl_sad"
-                        },
-                        {
-                          "label": "Upset",
-                          "key": "f12",
-                          "say": "/asl_upset",
-                          "id": "emote:/asl_upset"
-                        },
-                        {
-                          "label": "Exhausted",
-                          "key": "f12",
-                          "say": "/asl_exhausted",
-                          "id": "emote:/asl_exhausted"
-                        },
-                        {
-                          "label": "B.S.",
-                          "key": "f12",
-                          "say": "/asl_bullshit",
-                          "id": "emote:/asl_bullshit"
-                        }
-                      ]
-                    }
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      ]
-    }
+ "fixed": [
+  {
+   "label": "Blueprints",
+   "key": "f9",
+   "view": "blueprints"
+  },
+  {
+   "label": "Contracts",
+   "key": "y",
+   "view": "contracts"
+  },
+  {
+   "label": "Quartermaster",
+   "key": "f4",
+   "view": "lists"
+  },
+  {
+   "label": "Rewards",
+   "key": "f11",
+   "view": "rewards"
   }
+ ],
+ "modes": {
+  "pilot": {
+   "title": "FLYING",
+   "groups": [
+    {
+     "title": "Flight",
+     "buttons": [
+      {
+       "label": "Systems ready",
+       "key": "ralt+r",
+       "action": "spaceship_general/v_flightready"
+      },
+      {
+       "label": "Landing gear",
+       "key": "n",
+       "action": "spaceship_movement/v_toggle_landing_system",
+       "state": "vehicle.state.flight.state.gear~STATE_DEPLOY"
+      },
+      {
+       "label": "Autoland",
+       "key": "n",
+       "action": "spaceship_movement/v_autoland",
+       "hold": 1500
+      },
+      {
+       "label": "Request landing",
+       "key": "lalt+n",
+       "action": "spaceship_movement/v_atc_request"
+      },
+      {
+       "label": "SCM / NAV",
+       "key": "b",
+       "action": "spaceship_movement/v_master_mode_cycle_long",
+       "hold": 1200
+      },
+      {
+       "label": "Coupled",
+       "key": "c",
+       "action": "spaceship_movement/v_ifcs_vector_decoupling_toggle",
+       "state": "vehicle.state.flight.settings.ifcs_coupled.active"
+      },
+      {
+       "label": "Cruise",
+       "key": "lalt+c",
+       "action": "spaceship_movement/v_ifcs_throttle_swap_mode",
+       "state": "vehicle.state.flight.settings.ifcs_cruise_mode.active"
+      },
+      {
+       "label": "VTOL",
+       "key": "k",
+       "action": "spaceship_movement/v_vtol_toggle",
+       "state": "vehicle.state.flight.state.vtol~STATE_DEPLOY"
+      }
+     ]
+    },
+    {
+     "title": "Power",
+     "buttons": [
+      {
+       "label": "All",
+       "key": "u",
+       "action": "spaceship_power/v_power_toggle",
+       "state": "vehicle.state.power.powerplants"
+      },
+      {
+       "label": "Thrusters",
+       "key": "i",
+       "action": "spaceship_power/v_power_toggle_thrusters",
+       "state": "vehicle.state.power.engines"
+      },
+      {
+       "label": "Shields",
+       "key": "o",
+       "action": "spaceship_power/v_power_toggle_shields",
+       "state": "vehicle.state.power.shield_generators"
+      },
+      {
+       "label": "Weapons",
+       "key": "p",
+       "action": "spaceship_power/v_power_toggle_weapons",
+       "state": "vehicle.state.power.weapons"
+      },
+      {
+       "label": "+ Weapons",
+       "key": "f5",
+       "action": "spaceship_power/v_engineering_assignment_weapons_increase"
+      },
+      {
+       "label": "+ Engines",
+       "key": "f6",
+       "action": "spaceship_power/v_engineering_assignment_engine_increase"
+      },
+      {
+       "label": "+ Shields",
+       "key": "f7",
+       "action": "spaceship_power/v_engineering_assignment_shields_increase"
+      },
+      {
+       "label": "Reset",
+       "key": "f8",
+       "action": "spaceship_power/v_engineering_assignment_reset"
+      },
+      {
+       "label": "Shield faces",
+       "key": "num5",
+       "wide": true,
+       "popup": {
+        "title": "SHIELD FACES",
+        "buttons": [
+         {
+          "label": "Front",
+          "key": "num8",
+          "action": "spaceship_defensive/v_shield_raise_level_forward"
+         },
+         {
+          "label": "Rear",
+          "key": "num2",
+          "action": "spaceship_defensive/v_shield_raise_level_back"
+         },
+         {
+          "label": "Left",
+          "key": "num4",
+          "action": "spaceship_defensive/v_shield_raise_level_left"
+         },
+         {
+          "label": "Right",
+          "key": "num6",
+          "action": "spaceship_defensive/v_shield_raise_level_right"
+         },
+         {
+          "label": "Reset",
+          "key": "num5",
+          "action": "spaceship_defensive/v_shield_reset_level"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "Combat",
+     "buttons": [
+      {
+       "label": "Decoy",
+       "key": "h",
+       "action": "spaceship_defensive/v_weapon_countermeasure_decoy_launch",
+       "count": "DECOY"
+      },
+      {
+       "label": "Noise",
+       "key": "j",
+       "action": "spaceship_defensive/v_weapon_countermeasure_noise_launch",
+       "count": "NOISE"
+      },
+      {
+       "label": "Gimbal",
+       "key": "g",
+       "action": "spaceship_weapons/v_weapon_gimbals_state_toggle",
+       "state": "weapons.settings.gimbals_locked"
+      },
+      {
+       "label": "Target",
+       "key": "t",
+       "action": "spaceship_targeting_advanced/v_target_cycle_in_view_fwd"
+      },
+      {
+       "label": "Next hostile",
+       "key": "5",
+       "action": "spaceship_targeting_advanced/v_target_cycle_hostile_fwd"
+      },
+      {
+       "label": "Next attacker",
+       "key": "4",
+       "action": "spaceship_targeting_advanced/v_target_cycle_attacker_fwd"
+      },
+      {
+       "label": "Ping",
+       "key": "tab",
+       "action": "spaceship_radar/v_invoke_ping",
+       "hold": 1500
+      },
+      {
+       "label": "Headlights",
+       "key": "l",
+       "action": "lights_controller/v_lights",
+       "state": "vehicle.state.lights_enabled"
+      }
+     ]
+    }
+   ]
+  },
+  "turret": {
+   "title": "TURRET",
+   "groups": [
+    {
+     "title": "Turret",
+     "buttons": [
+      {
+       "label": "Gyro stab",
+       "key": "e",
+       "action": "turret_movement/turret_gyromode"
+      },
+      {
+       "label": "Mouse mode",
+       "key": "q",
+       "action": "turret_movement/turret_mouse_mode_cycle"
+      },
+      {
+       "label": "Recenter",
+       "key": "c",
+       "action": "turret_advanced/turret_recenter",
+       "hold": 1000
+      },
+      {
+       "label": "Move position",
+       "key": "s",
+       "action": "turret_advanced/turret_change_position"
+      },
+      {
+       "label": "Prev turret",
+       "key": "a",
+       "action": "turret_movement/turret_remote_cycle_prev"
+      },
+      {
+       "label": "Next turret",
+       "key": "d",
+       "action": "turret_movement/turret_remote_cycle_next"
+      },
+      {
+       "label": "Exit remote",
+       "key": "y",
+       "action": "turret_movement/turret_remote_exit"
+      },
+      {
+       "label": "Night vision",
+       "key": "ralt+l",
+       "action": "seat_general/v_light_amplification_toggle",
+       "state": "turret.light_amplification"
+      },
+      {
+       "label": "Shield faces",
+       "key": "num5",
+       "wide": true,
+       "popup": {
+        "title": "SHIELD FACES",
+        "buttons": [
+         {
+          "label": "Front",
+          "key": "num8",
+          "action": "spaceship_defensive/v_shield_raise_level_forward"
+         },
+         {
+          "label": "Rear",
+          "key": "num2",
+          "action": "spaceship_defensive/v_shield_raise_level_back"
+         },
+         {
+          "label": "Left",
+          "key": "num4",
+          "action": "spaceship_defensive/v_shield_raise_level_left"
+         },
+         {
+          "label": "Right",
+          "key": "num6",
+          "action": "spaceship_defensive/v_shield_raise_level_right"
+         },
+         {
+          "label": "Reset",
+          "key": "num5",
+          "action": "spaceship_defensive/v_shield_reset_level"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "Targeting",
+     "buttons": [
+      {
+       "label": "Target",
+       "key": "t",
+       "action": "spaceship_targeting_advanced/v_target_cycle_in_view_fwd"
+      },
+      {
+       "label": "Auto target",
+       "key": "t",
+       "hold": 700,
+       "action": "spaceship_targeting/v_auto_targeting_toggle_long"
+      },
+      {
+       "label": "Next hostile",
+       "key": "5",
+       "action": "spaceship_targeting_advanced/v_target_cycle_hostile_fwd"
+      },
+      {
+       "label": "Next attacker",
+       "key": "4",
+       "action": "spaceship_targeting_advanced/v_target_cycle_attacker_fwd"
+      },
+      {
+       "label": "Subtarget",
+       "key": "r",
+       "action": "spaceship_targeting_advanced/v_target_cycle_subitem_fwd"
+      },
+      {
+       "label": "Pin 1",
+       "key": "lalt+1",
+       "action": "spaceship_targeting/v_target_toggle_pin_index_1"
+      },
+      {
+       "label": "Unlock",
+       "key": "lalt+t",
+       "action": "spaceship_targeting/v_target_unlock"
+      },
+      {
+       "label": "Look ahead",
+       "key": "lalt+l",
+       "action": "spaceship_targeting/v_look_ahead_enable"
+      },
+      {
+       "label": "Scan mode",
+       "key": "v",
+       "action": "seat_general/v_toggle_scan_mode"
+      }
+     ]
+    }
+   ]
+  },
+  "seat": {
+   "title": "SEATED",
+   "groups": [
+    {
+     "title": "Seat",
+     "buttons": [
+      {
+       "label": "Lights",
+       "key": "l",
+       "action": "lights_controller/v_lights",
+       "state": "vehicle.state.lights_enabled"
+      },
+      {
+       "label": "Port locks",
+       "key": "ralt+k",
+       "action": [
+        "vehicle_general/v_toggle_all_portlocks",
+        "spaceship_general/v_toggle_all_portlocks"
+       ]
+      },
+      {
+       "label": "Scan mode",
+       "key": "v",
+       "action": "seat_general/v_toggle_scan_mode"
+      },
+      {
+       "label": "Operator mode",
+       "key": "m",
+       "action": [
+        "seat_general/v_toggle_mining_mode",
+        "seat_general/v_toggle_salvage_mode",
+        "seat_general/v_toggle_refuel_mode"
+       ]
+      },
+      {
+       "label": "Look behind",
+       "key": "comma",
+       "action": "seat_general/v_view_look_behind",
+       "hold": 1500
+      },
+      {
+       "label": "Emergency exit",
+       "key": "lshift+u",
+       "action": "seat_general/v_emergency_exit",
+       "hold": 300
+      }
+     ]
+    }
+   ]
+  },
+  "on_foot": {
+   "title": "ON FOOT",
+   "groups": [
+    {
+     "title": "On foot",
+     "buttons": [
+      {
+       "label": "Flashlight",
+       "key": "t",
+       "action": "player/toggle_flashlight"
+      },
+      {
+       "label": "Inventory",
+       "key": "i",
+       "action": "player_choice/pc_pit_inventory"
+      },
+      {
+       "label": "Consumables",
+       "key": "4",
+       "action": "player_choice/pc_qs_consumables",
+       "hold": 1500
+      },
+      {
+       "label": "Helmet",
+       "key": "lalt+h",
+       "action": "player/toggleEquipHelmet"
+      },
+      {
+       "label": "Thought menu",
+       "key": "lalt+f",
+       "action": "player_choice/pc_personal_thought"
+      },
+      {
+       "label": "mobiGlas",
+       "key": "f1",
+       "action": "player/mobiglas"
+      },
+      {
+       "label": "Emotes",
+       "key": "rctrl",
+       "popup": {
+        "title": "EMOTES (your game's emote keys)",
+        "buttons": [
+         {
+          "label": "SET UP EMOTE KEYS",
+          "key": "rctrl",
+          "wide": true,
+          "call": "/emotekeys/setup"
+         },
+         {
+          "label": "Agree",
+          "key": "rctrl+rshift+a",
+          "action": "player_emotes/emote_agree"
+         },
+         {
+          "label": "Angry",
+          "key": "rctrl+rshift+b",
+          "action": "player_emotes/emote_angry"
+         },
+         {
+          "label": "At ease",
+          "key": "rctrl+rshift+c",
+          "action": "player_emotes/emote_atease"
+         },
+         {
+          "label": "Attention",
+          "key": "rctrl+rshift+d",
+          "action": "player_emotes/emote_attention"
+         },
+         {
+          "label": "Blah",
+          "key": "rctrl+rshift+e",
+          "action": "player_emotes/emote_blah"
+         },
+         {
+          "label": "Bored",
+          "key": "rctrl+rshift+f",
+          "action": "player_emotes/emote_bored"
+         },
+         {
+          "label": "Burp",
+          "key": "rctrl+rshift+h",
+          "action": "player_emotes/emote_burp"
+         },
+         {
+          "label": "Cheer",
+          "key": "rctrl+rshift+i",
+          "action": "player_emotes/emote_cheer"
+         },
+         {
+          "label": "Chicken",
+          "key": "rctrl+rshift+j",
+          "action": "player_emotes/emote_chicken"
+         },
+         {
+          "label": "Clap",
+          "key": "rctrl+rshift+k",
+          "action": "player_emotes/emote_clap"
+         },
+         {
+          "label": "Come",
+          "key": "rctrl+rshift+l",
+          "action": "player_emotes/emote_come"
+         },
+         {
+          "label": "Cry",
+          "key": "rctrl+rshift+m",
+          "action": "player_emotes/emote_cry"
+         },
+         {
+          "label": "Disagree",
+          "key": "rctrl+rshift+o",
+          "action": "player_emotes/emote_disagree"
+         },
+         {
+          "label": "Failure",
+          "key": "rctrl+rshift+p",
+          "action": "player_emotes/emote_failure"
+         },
+         {
+          "label": "Flex",
+          "key": "rctrl+rshift+q",
+          "action": "player_emotes/emote_flex"
+         },
+         {
+          "label": "Flirt",
+          "key": "rctrl+rshift+r",
+          "action": "player_emotes/emote_flirt"
+         },
+         {
+          "label": "Gasp",
+          "key": "rctrl+rshift+s",
+          "action": "player_emotes/emote_gasp"
+         },
+         {
+          "label": "Gloat",
+          "key": "rctrl+rshift+t",
+          "action": "player_emotes/emote_gloat"
+         },
+         {
+          "label": "Greet",
+          "key": "rctrl+rshift+u",
+          "action": "player_emotes/emote_greet"
+         },
+         {
+          "label": "Laugh",
+          "key": "rctrl+rshift+v",
+          "action": "player_emotes/emote_laugh"
+         },
+         {
+          "label": "Launch",
+          "key": "rctrl+rshift+w",
+          "action": "player_emotes/emote_launch"
+         },
+         {
+          "label": "Point",
+          "key": "rctrl+rshift+x",
+          "action": "player_emotes/emote_point"
+         },
+         {
+          "label": "Rude",
+          "key": "rctrl+rshift+y",
+          "action": "player_emotes/emote_rude"
+         },
+         {
+          "label": "Salute",
+          "key": "rctrl+rshift+z",
+          "action": "player_emotes/emote_salute"
+         },
+         {
+          "label": "Sit",
+          "key": "rctrl+rshift+1",
+          "action": "player_emotes/emote_sit"
+         },
+         {
+          "label": "Smell",
+          "key": "rctrl+rshift+3",
+          "action": "player_emotes/emote_smell"
+         },
+         {
+          "label": "Threaten",
+          "key": "rctrl+rshift+5",
+          "action": "player_emotes/emote_threaten"
+         },
+         {
+          "label": "Wait",
+          "key": "rctrl+rshift+6",
+          "action": "player_emotes/emote_wait"
+         },
+         {
+          "label": "Wave",
+          "key": "rctrl+rshift+7",
+          "action": "player_emotes/emote_wave"
+         },
+         {
+          "label": "Whistle",
+          "key": "rctrl+rshift+8",
+          "action": "player_emotes/emote_whistle"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ }
 }

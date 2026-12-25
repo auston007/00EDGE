@@ -99,7 +99,19 @@ const stateOn=(spec,f)=>{const neg=spec[0]==="!";if(neg)spec=spec.slice(1);const
 const paintState=f=>{for(const[b,sp]of stateBtns){const on=!!f&&stateOn(sp,f);if(b.classList.contains("lit")!==on)b.classList.toggle("lit",on)}};
 let popup=null,popMode=null;   // a button that opens a small panel of more buttons (shield faces)
 let backTo=null;   // what the Lists screen returns to
-const key=def=>{const b=el("button",def.label);if(def.wide)b.style.gridColumn="1/-1";b.onclick=def.popup?()=>{popup=def.popup;popMode=lockMode||"auto";drawn="";render()}:def.view?()=>{if(lockMode===def.view){lockMode=backTo}else{backTo=lockMode;lockMode=def.view}drawn="";render()}:()=>press(b,def);if(def.state)stateBtns.push([b,def.state]);if(def.count)countBtns.push([b,def.label,def.count]);return b};
+let popNote="";   // a line of help under a pop-up's title (the emote key setup)
+async function emoteStatus(){
+  try{const j=await(await fetch(BRIDGE+"/emotekeys",{headers:{"X-00Edge-Key":code()}})).json();
+    if(j.known)popNote=j.bound>=j.total?"All "+j.total+" emotes have a key in your game.":j.bound+" of "+j.total+" emotes have a key. Tap SET UP EMOTE KEYS to add the rest."+(j.file?" (The keybind file is already saved: load it in the game, Options > Keybindings.)":"");
+    else popNote="Start the game once so the helper can find it, then tap SET UP EMOTE KEYS.";
+  }catch(e){popNote=""}
+  if(popup){drawn="";render()}}
+async function emoteSetup(b,def){
+  b.disabled=true;popNote="Working...";drawn="";render();
+  const j=await repCall(def.call,{});
+  popNote=j.error?j.error:"Saved "+j.added+" new emote keys"+(j.kept?" (your "+j.kept+" existing emote keys were kept)":"")+(j.moved?"; "+j.moved+" use a different key because the first choice was taken":"")+". Last step, in the game: Options > Keybindings, then load the profile called Double-O Edge keybinds. Your other keys do not change.";
+  drawn="";render()}
+const key=def=>{const b=el("button",def.label);if(def.wide)b.style.gridColumn="1/-1";b.onclick=def.call?()=>emoteSetup(b,def):def.popup?()=>{popup=def.popup;popMode=lockMode||"auto";popNote="";drawn="";render();if(popup.buttons.some(x=>x.call))emoteStatus()}:def.view?()=>{if(lockMode===def.view){lockMode=backTo}else{backTo=lockMode;lockMode=def.view}drawn="";render()}:()=>press(b,def);if(def.state)stateBtns.push([b,def.state]);if(def.count)countBtns.push([b,def.label,def.count]);return b};
 
 let reading=null,folderOpen=false;   // faction row being read from mobiGlas
 async function repCall(path,body){
@@ -594,9 +606,9 @@ function drawButtons(mode){
   if(sig===drawn)return;drawn=sig;stateBtns=[];countBtns=[];delete $("groups").dataset.rep;delete $("groups").dataset.recap;delete $("groups").dataset.rephist;delete $("groups").dataset.bp;delete $("groups").dataset.lists;delete $("groups").dataset.party;delete $("groups").dataset.teamL;delete $("groups").dataset.teamR;delete $("groups").dataset.ship;delete $("groups").dataset.report;delete $("groups").dataset.rewards;delete $("groups").dataset.weapons;delete $("groups").dataset.contracts;
   $("fixed").replaceChildren(...L.fixed.map(key));
   const m=L.modes[mode],groups=m?m.groups:[];
-  if(popup){const box=el("div",null,"box group"),grid=el("div",null,"grid"),close=el("button","◀ CLOSE");close.style.cssText="min-height:4vw;font-size:1.4vw;margin-top:.6vw";close.onclick=()=>{popup=null;drawn="";render()};
+  if(popup){const box=el("div",null,"box group"),grid=el("div",null,"grid"),close=el("button","◀ CLOSE");close.style.cssText="min-height:4vw;font-size:1.4vw;margin-top:.6vw";close.onclick=()=>{popup=null;popNote="";drawn="";render()};
     if(popup.buttons.length>12){grid.style.gridTemplateColumns="repeat(8,1fr)";close.style.minHeight="2.6vw";close.style.fontSize="1.2vw"}   // big pop-ups (emotes) use more columns
-    grid.append(...popup.buttons.map(key));box.append(el("h2",popup.title),grid,close);$("groups").className="one";$("groups").replaceChildren(box);
+    grid.append(...popup.buttons.map(key));const pn=popNote?el("p",popNote):null;if(pn)pn.style.cssText="font-size:.95vw;margin:.2vw 0 .5vw;line-height:1.3;color:#ffcf6a";box.append(el("h2",popup.title),...(pn?[pn]:[]),grid,close);$("groups").className="one";$("groups").replaceChildren(box);
     $("modes").replaceChildren(...[...Object.keys(L.modes),"ship",null,"party","team","rep","report"].map(k=>{const b=el("button",k==="rep"?"REP":k==="party"?"PARTY":k==="team"?"TEAM":k==="ship"?"SHIP":k==="report"?"REPORT ISSUE":k?L.modes[k].title:"AUTO",lockMode===k?"on":"");b.onclick=()=>{popup=null;lockMode=k;drawn="";render()};return b}));return}
   $("groups").className=groups.length===1?"one":"";
   $("groups").replaceChildren(...groups.map(g=>{const d=el("div",null,"box group"),grid=el("div",null,"grid");grid.append(...g.buttons.map(key));d.append(el("h2",g.title),grid);return d}));

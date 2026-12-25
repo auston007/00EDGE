@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import binds
 import contracts
+import emotekeys
 import keys
 import party
 import rep
@@ -694,6 +695,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, {"tracks": rep.catalog()})
             except Exception as e:
                 return self.send(200, {"tracks": [], "error": str(e)})
+        if self.path == "/emotekeys":   # where emote keys stand for this player
+            if not self.paired():
+                return self.send(403, {"error": "forbidden"})
+            if not actionmaps["path"]:
+                return self.send(200, {"known": False})
+            return self.send(200, dict(emotekeys.status(actionmaps["path"]), known=True))
         if self.path == "/report":   # the Report a problem screen
             if not self.paired():
                 return self.send(403, {"error": "forbidden"})
@@ -765,10 +772,18 @@ class Handler(BaseHTTPRequestHandler):
         raw = self.rfile.read(min(size, 1000)) if size <= 1000 else b""
         if size > 1000:
             self.close_connection = True   # too big to be ours: don't try to reuse this connection
-        if not self.paired() or self.path not in ("/press", "/rep/read", "/rep/save", "/rep/manual", "/game/path", "/update/apply", "/update/check", "/whatsnew/dismiss", "/report/copy", "/report/send", "/bp/own", "/tel/pass", "/team/new", "/team/join", "/team/leave", "/team/set", "/tablet/setup", "/tablet/off"):
+        if not self.paired() or self.path not in ("/press", "/rep/read", "/rep/save", "/rep/manual", "/game/path", "/update/apply", "/update/check", "/whatsnew/dismiss", "/report/copy", "/report/send", "/bp/own", "/tel/pass", "/team/new", "/team/join", "/team/leave", "/team/set", "/tablet/setup", "/tablet/off", "/emotekeys/setup"):
             return self.send(403, {"error": "forbidden"})
         try:
             body = json.loads(raw)
+            if self.path == "/emotekeys/setup":   # one button: a key for every emote, saved as a keybind file to load in the game
+                if not self.loopback():
+                    return self.send(403, {"error": "press this on the PC"})
+                if not actionmaps["path"]:
+                    return self.send(200, {"error": "Can't find the game yet. Start the game once (or set the game folder on the REPORT ISSUE screen), then try again."})
+                made = emotekeys.build(actionmaps["path"], ROOT.parent / "keybind-backups")
+                dbg("emote keys: %s" % {k: v for k, v in made.items() if k not in ("file", "backup")})
+                return self.send(200, made)
             if self.path in ("/tablet/setup", "/tablet/off"):   # one button: tablet access on + Windows firewall, or off
                 if not self.loopback():
                     return self.send(403, {"error": "press this on the PC"})
