@@ -1,8 +1,8 @@
 {
-  "version": "1.6.3",
-  "notes": "Tablet: the Windows question now opens in a visible window, and if Windows still says no after 12 seconds the box shows what to do (check the taskbar, or run app/Open tablet port.vbs) | Tablet box shows Windows' answer code so a failed firewall step can be diagnosed",
-  "zip": "Double-O-Edge-patch-1.6.3.zip",
-  "sha256": "345abf604401258c2736027a2093fe7e6ef1380c597dd89a6f02d6fc5bb84542",
+  "version": "1.6.4",
+  "notes": "Tablet: the setup button now also clears a Windows Block rule for Python, checks Windows' 'block all incoming' setting and other security software, and says what it found | Tablet: Open tablet port.vbs and Enable tablet access.vbs use the same stronger fix",
+  "zip": "Double-O-Edge-patch-1.6.4.zip",
+  "sha256": "0824b8a28c06cfb94dfff2660492c41adf76c0c479ceb586db40ed6ab2ea6edf",
   "layout": true,
   "layout_since": "1.6.0"
 }

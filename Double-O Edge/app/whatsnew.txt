@@ -1,2 +1,2 @@
-Tablet: the Windows question now opens in a visible window, and if Windows still says no after 12 seconds the box shows what to do (check the taskbar, or run app/Open tablet port.vbs)
-Tablet box shows Windows' answer code so a failed firewall step can be diagnosed
+Tablet: the setup button now also clears a Windows Block rule for Python, checks Windows' 'block all incoming' setting and other security software, and says what it found
+Tablet: Open tablet port.vbs and Enable tablet access.vbs use the same stronger fix

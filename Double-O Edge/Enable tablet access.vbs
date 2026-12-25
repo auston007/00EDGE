@@ -33,8 +33,8 @@ If Not ruleOn Then
     "Click OK, then click Yes on the Windows prompt that follows.", 65, "Double-O Edge - one-time step")
   If answer = 1 Then
     Set shell = CreateObject("Shell.Application")
-    shell.ShellExecute "cmd.exe", "/c netsh advfirewall firewall delete rule name=""Double-O Edge tablet"" >nul 2>&1 & netsh advfirewall firewall add rule name=""Double-O Edge tablet"" dir=in action=allow protocol=TCP localport=8777 profile=any remoteip=localsubnet", "", "runas", 0
-    For i = 1 To 20
+    shell.ShellExecute "powershell.exe", "-NoProfile -ExecutionPolicy Bypass -Command ""Remove-NetFirewallRule -DisplayName 'Double-O Edge tablet' -ErrorAction SilentlyContinue; New-NetFirewallRule -DisplayName 'Double-O Edge tablet' -Direction Inbound -Action Allow -Protocol TCP -LocalPort 8777 -Profile Any -RemoteAddress LocalSubnet | Out-Null; & '" & here & "\app\open-port.ps1'; Start-Sleep -Seconds 6""", "", "runas", 1
+    For i = 1 To 25
       WScript.Sleep 1000
       If RuleExists() Then Exit For
     Next

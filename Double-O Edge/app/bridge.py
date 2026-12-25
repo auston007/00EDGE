@@ -324,18 +324,32 @@ def firewall_rule():
     return found
 
 
+def python_exes():
+    """The Python programs the helper may be running as (the venv launcher and the real interpreter behind it)."""
+    out = []
+    for p in (sys.executable, getattr(sys, "_base_executable", "") or ""):
+        if p and p not in out:
+            out.append(p)
+    return ";".join(out)
+
+
 def open_firewall():
-    """Ask Windows (it shows its own Yes/No prompt on this PC) to allow port 8777 from the home network only.
-    Returns Windows' answer code (above 32 means the request was handed over), or None when not on Windows."""
+    """Ask Windows (it shows its own Yes/No prompt on this PC) to allow port 8777 from the home network only, and to
+    drop any Block rule it made for Python. Returns Windows' answer code (above 32 means the request was handed over),
+    or None when not on Windows."""
     if sys.platform != "win32":
         return None
     import ctypes
-    args = ('/c title Double-O Edge: letting your home network in & netsh advfirewall firewall delete rule name="%s" >nul 2>&1 & '
-            'netsh advfirewall firewall add rule name="%s" dir=in action=allow protocol=TCP localport=8777 profile=any remoteip=localsubnet '
-            '& echo. & echo You can close this window. & timeout /t 6 >nul') % (FW_NAME, FW_NAME)
+    q = lambda t: str(t).replace("'", "''")
+    # The allow rule is added inline first, so even if the clean-up script were ever unreadable the main fix still happens.
+    cmd = ("Remove-NetFirewallRule -DisplayName '%s' -ErrorAction SilentlyContinue; "
+           "New-NetFirewallRule -DisplayName '%s' -Direction Inbound -Action Allow -Protocol TCP -LocalPort 8777 -Profile Any -RemoteAddress LocalSubnet | Out-Null; "
+           "& '%s' -Exe '%s'; Start-Sleep -Seconds 6") % (FW_NAME, FW_NAME, q(ROOT / "open-port.ps1"), q(python_exes()))
+    args = '-NoProfile -ExecutionPolicy Bypass -Command "%s"' % cmd
     _fw_cache[0] = 0.0
+    _diag["at"] = 0.0
     try:
-        code = int(ctypes.windll.shell32.ShellExecuteW(None, "runas", "cmd.exe", args, None, 1))   # 1 = visible, so the person sees it run
+        code = int(ctypes.windll.shell32.ShellExecuteW(None, "runas", "powershell.exe", args, None, 1))   # 1 = visible, so the person sees it run
     except Exception as e:
         dbg("open_firewall failed: %r" % (e,))
         code = -1
@@ -344,11 +358,41 @@ def open_firewall():
 
 
 _fw_last = [None, 0.0]
+_diag = {"at": 0.0, "data": {}, "busy": False}
+
+
+def _run_diag():
+    try:
+        out = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ROOT / "open-port.ps1"), "-Check",
+                              "-Exe", python_exes()], capture_output=True, text=True, timeout=30, creationflags=0x08000000).stdout
+        data = json.loads([l for l in out.splitlines() if l.strip().startswith("{")][-1])
+        one = lambda v: v if isinstance(v, list) else ([] if v in (None, "") else [v])
+        _diag["data"] = {"blocks": int(data.get("blocks") or 0), "blockAll": one(data.get("blockAll")), "av": one(data.get("av"))}
+    except Exception as e:
+        dbg("firewall check failed: %r" % (e,))
+    finally:
+        _diag["at"] = time.time()
+        _diag["busy"] = False
+
+
+def firewall_diag():
+    """What else could stop other devices: a Block rule for Python, 'block all incoming', other security software.
+    Looked up in the background (PowerShell is slow) and cached, so the panel never waits for it."""
+    if sys.platform != "win32":
+        return {}
+    if time.time() - _diag["at"] > 20 and not _diag["busy"]:
+        _diag["busy"] = True
+        threading.Thread(target=_run_diag, daemon=True).start()
+    return _diag["data"]
 
 
 def tablet_status(server):
-    return {"on": bool(server.lan), "url": tablet_url(), "code": server.code if server.lan else "", "firewall": firewall_rule(),
-            "windows": sys.platform == "win32", "asked": _fw_last[0], "askedAgo": round(time.time() - _fw_last[1]) if _fw_last[1] else None}
+    rule, d = firewall_rule(), firewall_diag()
+    why = "rule" if rule is False else "block" if d.get("blocks") else "all" if d.get("blockAll") else ""
+    other = [n for n in d.get("av", []) if "defender" not in n.lower() and "microsoft" not in n.lower()]
+    return {"on": bool(server.lan), "url": tablet_url(), "code": server.code if server.lan else "", "firewall": (not why) if sys.platform == "win32" else None,
+            "why": why, "blockAll": d.get("blockAll", []), "security": other, "windows": sys.platform == "win32",
+            "asked": _fw_last[0], "askedAgo": round(time.time() - _fw_last[1]) if _fw_last[1] else None}
 
 
 LOGIN_PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Double-O Edge</title>
@@ -693,7 +737,7 @@ class Handler(BaseHTTPRequestHandler):
                         threading.Timer(1.0, restart_self, args=("tablet access off",)).start()
                     return self.send(200, {"ok": True})
                 asked = False
-                if firewall_rule() is False:
+                if tablet_status(self.server)["why"] in ("rule", "block"):
                     asked = open_firewall()
                     dbg("tablet access: asked Windows to open port 8777 -> code %s" % asked)
                     asked = bool(asked and asked > 32)

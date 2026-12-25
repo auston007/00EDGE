@@ -559,7 +559,9 @@ function tabletBox(){
     if(j.error){rows.push(el("p","Open this screen on the PC itself (the Edge or the browser on the PC) to set up a tablet."));t.replaceChildren(...rows);setTimeout(draw,4000);return}
     const tick=(ok,txt)=>{const d=el("div",(ok?"\u2714 ":"\u2716 ")+txt);d.style.cssText="font-size:.95vw;font-weight:700;color:"+(ok?"#7ff0ae":"#ff6a72");return d};
     const fw=j.firewall!==false;   // null (not Windows) counts as fine
-    rows.push(tick(j.on,j.on?"Tablet access is ON":"Tablet access is OFF"),tick(fw,fw?"Windows firewall is OK":"Windows firewall is blocking"));
+    const fwTxt=fw?"Windows firewall is OK":j.why==="block"?"Windows has a Block rule for Python":j.why==="all"?"Windows blocks ALL incoming connections":"Windows firewall is blocking";
+    rows.push(tick(j.on,j.on?"Tablet access is ON":"Tablet access is OFF"),tick(fw,fwTxt));
+    if(j.why==="all"){const w=el("p","This one is a Windows setting I must not change for you. Open Windows Security > Firewall & network protection > the network marked (active) > turn OFF 'Blocks all incoming connections'.");w.style.cssText="font-size:.85vw;color:#ffcf6a;margin:0;line-height:1.3";rows.push(w)}
     const ready=j.on&&fw&&j.url;
     if(ready){
       const a1=el("p","On the tablet or other PC (same Wi-Fi), open:");a1.style.cssText="font-size:.85vw;margin:.3vw 0 0";
@@ -576,7 +578,8 @@ function tabletBox(){
       tabletMsg=r.error?r.error:ready?"Turned off. The panel reconnects in a few seconds.":r.prompt?"Windows will ask you a question on this PC: click YES. Then wait about 10 seconds here.":"Setting up. Wait about 10 seconds here.";
       draw()};
     btn.style.cssText+=";min-height:3vw;font-size:1.1vw";rows.push(btn);
-    if(!ready&&!j.on||!ready&&!fw){const h=el("p","One button does everything. If a Windows window asks a question, click Yes.");h.style.cssText="font-size:.9vw;margin:0";rows.push(h)}
+    if(!j.on){const h=el("p","One button does everything. If a Windows window asks a question, click Yes.");h.style.cssText="font-size:.9vw;margin:0";rows.push(h)}
+    if(j.security&&j.security.length){const sx=el("p","Other security software found: "+j.security.join(", ")+". If a device still cannot connect, allow Python (or port 8777) in it, or pause it for a minute to test.");sx.style.cssText="font-size:.8vw;color:#9aa3b5;margin:0;line-height:1.3";rows.push(sx)}
     if(tabletMsg){const m=el("div",tabletMsg,"rptmsg");rows.push(m)}
     if(j.windows&&!fw&&tabletClick&&Date.now()-tabletClick>12000){   // asked a while ago and Windows still says no
       const w=el("div","No Windows question showing? 1) Look at the taskbar for a flashing shield or window, click it and choose YES. 2) Still nothing: open the folder Double-O Edge > app and double-click Open tablet port.vbs, click OK, then YES."+(j.asked===null||j.asked===undefined?"":" (Windows code "+j.asked+")"));
