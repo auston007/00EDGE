@@ -390,7 +390,8 @@
             {
               "label": "Helmet",
               "key": "ralt+h",
-              "action": "player/toggleEquipHelmet"
+              "action": "player/toggleEquipHelmet",
+              "hold": 800
             },
             {
               "label": "Thought menu",
@@ -401,6 +402,314 @@
               "label": "mobiGlas",
               "key": "f1",
               "action": "player/mobiglas"
+            },
+            {
+              "label": "Emotes",
+              "key": "f12",
+              "wide": true,
+              "popup": {
+                "title": "EMOTES (tap again for a different one)",
+                "buttons": [
+                  {
+                    "label": "Sit",
+                    "key": "f12",
+                    "say": "/sit",
+                    "id": "emote:/sit"
+                  },
+                  {
+                    "label": "Stand",
+                    "key": "f12",
+                    "say": "/stand",
+                    "id": "emote:/stand"
+                  },
+                  {
+                    "label": "Sleep",
+                    "key": "f12",
+                    "say": "/sleep",
+                    "id": "emote:/sleep"
+                  },
+                  {
+                    "label": "At ease",
+                    "key": "f12",
+                    "say": "/atease",
+                    "id": "emote:/atease"
+                  },
+                  {
+                    "label": "Attention",
+                    "key": "f12",
+                    "say": "/attention",
+                    "id": "emote:/attention"
+                  },
+                  {
+                    "label": "Agree",
+                    "key": "f12",
+                    "say": "/agree",
+                    "id": "emote:/agree"
+                  },
+                  {
+                    "label": "Angry",
+                    "key": "f12",
+                    "say": "/angry",
+                    "id": "emote:/angry"
+                  },
+                  {
+                    "label": "Blah",
+                    "key": "f12",
+                    "say": "/blah",
+                    "id": "emote:/blah"
+                  },
+                  {
+                    "label": "Bored",
+                    "key": "f12",
+                    "say": "/bored",
+                    "id": "emote:/bored"
+                  },
+                  {
+                    "label": "Bow",
+                    "key": "f12",
+                    "say": "/bow",
+                    "id": "emote:/bow"
+                  },
+                  {
+                    "label": "Burp",
+                    "key": "f12",
+                    "say": "/burp",
+                    "id": "emote:/burp"
+                  },
+                  {
+                    "label": "Cheer",
+                    "key": "f12",
+                    "say": "/cheer",
+                    "id": "emote:/cheer"
+                  },
+                  {
+                    "label": "Chicken",
+                    "key": "f12",
+                    "say": "/chicken",
+                    "id": "emote:/chicken"
+                  },
+                  {
+                    "label": "Clap",
+                    "key": "f12",
+                    "say": "/clap",
+                    "id": "emote:/clap"
+                  },
+                  {
+                    "label": "Come",
+                    "key": "f12",
+                    "say": "/come",
+                    "id": "emote:/come"
+                  },
+                  {
+                    "label": "Cry",
+                    "key": "f12",
+                    "say": "/cry",
+                    "id": "emote:/cry"
+                  },
+                  {
+                    "label": "Dance",
+                    "key": "f12",
+                    "say": "/dance",
+                    "id": "emote:/dance"
+                  },
+                  {
+                    "label": "Failure",
+                    "key": "f12",
+                    "say": "/failure",
+                    "id": "emote:/failure"
+                  },
+                  {
+                    "label": "Flex",
+                    "key": "f12",
+                    "say": "/flex",
+                    "id": "emote:/flex"
+                  },
+                  {
+                    "label": "Flirt",
+                    "key": "f12",
+                    "say": "/flirt",
+                    "id": "emote:/flirt"
+                  },
+                  {
+                    "label": "Gasp",
+                    "key": "f12",
+                    "say": "/gasp",
+                    "id": "emote:/gasp"
+                  },
+                  {
+                    "label": "Gloat",
+                    "key": "f12",
+                    "say": "/gloat",
+                    "id": "emote:/gloat"
+                  },
+                  {
+                    "label": "Greet",
+                    "key": "f12",
+                    "say": "/greet",
+                    "id": "emote:/greet"
+                  },
+                  {
+                    "label": "Laugh",
+                    "key": "f12",
+                    "say": "/laugh",
+                    "id": "emote:/laugh"
+                  },
+                  {
+                    "label": "Point",
+                    "key": "f12",
+                    "say": "/point",
+                    "id": "emote:/point"
+                  },
+                  {
+                    "label": "Rude",
+                    "key": "f12",
+                    "say": "/rude",
+                    "id": "emote:/rude"
+                  },
+                  {
+                    "label": "Salute",
+                    "key": "f12",
+                    "say": "/salute",
+                    "id": "emote:/salute"
+                  },
+                  {
+                    "label": "Smell",
+                    "key": "f12",
+                    "say": "/smell",
+                    "id": "emote:/smell"
+                  },
+                  {
+                    "label": "Threaten",
+                    "key": "f12",
+                    "say": "/threaten",
+                    "id": "emote:/threaten"
+                  },
+                  {
+                    "label": "Wait",
+                    "key": "f12",
+                    "say": "/wait",
+                    "id": "emote:/wait"
+                  },
+                  {
+                    "label": "Wave",
+                    "key": "f12",
+                    "say": "/wave",
+                    "id": "emote:/wave"
+                  },
+                  {
+                    "label": "Whistle",
+                    "key": "f12",
+                    "say": "/whistle",
+                    "id": "emote:/whistle"
+                  },
+                  {
+                    "label": "Sign language",
+                    "key": "f12",
+                    "wide": true,
+                    "popup": {
+                      "title": "SIGN LANGUAGE EMOTES",
+                      "buttons": [
+                        {
+                          "label": "Hello",
+                          "key": "f12",
+                          "say": "/asl_hello",
+                          "id": "emote:/asl_hello"
+                        },
+                        {
+                          "label": "Goodbye",
+                          "key": "f12",
+                          "say": "/asl_goodbye",
+                          "id": "emote:/asl_goodbye"
+                        },
+                        {
+                          "label": "Yes",
+                          "key": "f12",
+                          "say": "/asl_yes",
+                          "id": "emote:/asl_yes"
+                        },
+                        {
+                          "label": "No",
+                          "key": "f12",
+                          "say": "/asl_no",
+                          "id": "emote:/asl_no"
+                        },
+                        {
+                          "label": "Thanks",
+                          "key": "f12",
+                          "say": "/asl_thanks",
+                          "id": "emote:/asl_thanks"
+                        },
+                        {
+                          "label": "Sit down",
+                          "key": "f12",
+                          "say": "/asl_sitdown",
+                          "id": "emote:/asl_sitdown"
+                        },
+                        {
+                          "label": "Meet you",
+                          "key": "f12",
+                          "say": "/asl_meetyou",
+                          "id": "emote:/asl_meetyou"
+                        },
+                        {
+                          "label": "Love you",
+                          "key": "f12",
+                          "say": "/asl_loveyou",
+                          "id": "emote:/asl_loveyou"
+                        },
+                        {
+                          "label": "Can't hear",
+                          "key": "f12",
+                          "say": "/asl_canthear",
+                          "id": "emote:/asl_canthear"
+                        },
+                        {
+                          "label": "Angry",
+                          "key": "f12",
+                          "say": "/asl_angry",
+                          "id": "emote:/asl_angry"
+                        },
+                        {
+                          "label": "Bored",
+                          "key": "f12",
+                          "say": "/asl_bored",
+                          "id": "emote:/asl_bored"
+                        },
+                        {
+                          "label": "Blah",
+                          "key": "f12",
+                          "say": "/asl_blah",
+                          "id": "emote:/asl_blah"
+                        },
+                        {
+                          "label": "Sad",
+                          "key": "f12",
+                          "say": "/asl_sad",
+                          "id": "emote:/asl_sad"
+                        },
+                        {
+                          "label": "Upset",
+                          "key": "f12",
+                          "say": "/asl_upset",
+                          "id": "emote:/asl_upset"
+                        },
+                        {
+                          "label": "Exhausted",
+                          "key": "f12",
+                          "say": "/asl_exhausted",
+                          "id": "emote:/asl_exhausted"
+                        },
+                        {
+                          "label": "B.S.",
+                          "key": "f12",
+                          "say": "/asl_bullshit",
+                          "id": "emote:/asl_bullshit"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
             }
           ]
         }

@@ -1,2 +1,3 @@
-Tablet page: clear FULL SCREEN button, pinch to zoom with two-finger pan and a reset button
-Install-as-app support for phones and tablets
+ON FOOT tab: Emotes button with all 32 emotes plus a sign language pop-up
+Helmet button holds the key longer
+Fix: buttons inside pop-ups inside pop-ups now work

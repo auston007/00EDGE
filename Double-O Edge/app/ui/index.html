@@ -595,6 +595,7 @@ function drawButtons(mode){
   $("fixed").replaceChildren(...L.fixed.map(key));
   const m=L.modes[mode],groups=m?m.groups:[];
   if(popup){const box=el("div",null,"box group"),grid=el("div",null,"grid"),close=el("button","◀ CLOSE");close.style.cssText="min-height:4vw;font-size:1.4vw;margin-top:.6vw";close.onclick=()=>{popup=null;drawn="";render()};
+    if(popup.buttons.length>12){grid.style.gridTemplateColumns="repeat(8,1fr)";close.style.minHeight="2.6vw";close.style.fontSize="1.2vw"}   // big pop-ups (emotes) use more columns
     grid.append(...popup.buttons.map(key));box.append(el("h2",popup.title),grid,close);$("groups").className="one";$("groups").replaceChildren(box);
     $("modes").replaceChildren(...[...Object.keys(L.modes),"ship",null,"party","team","rep","report"].map(k=>{const b=el("button",k==="rep"?"REP":k==="party"?"PARTY":k==="team"?"TEAM":k==="ship"?"SHIP":k==="report"?"REPORT ISSUE":k?L.modes[k].title:"AUTO",lockMode===k?"on":"");b.onclick=()=>{popup=null;lockMode=k;drawn="";render()};return b}));return}
   $("groups").className=groups.length===1?"one":"";

@@ -1,5 +1,5 @@
 """One tap on the screen = one key press (or hold) sent to Star Citizen, and only to Star Citizen."""
-import ctypes, sys, threading, time
+import ctypes, re, sys, threading, time
 
 DRY_RUN = sys.platform != "win32"
 _lock = threading.Lock()
@@ -92,3 +92,44 @@ def press(combo, hold_ms=60):
             for scan, ext in reversed(sent):
                 _send(scan, ext, True)
         return ok, combo if ok else "Windows blocked the key press"
+
+
+SAY_OK = re.compile(r"^/[a-z0-9_]{1,24}$")   # a slash command and nothing else; the text only ever comes from layout.json
+
+
+def say(chat_key, text):
+    """Open the game's chat box, type one slash command (an emote) and send it. Only letters, digits and _ after a /."""
+    if not SAY_OK.match(text or ""):
+        return False, "not an emote command"
+    with _lock:
+        if DRY_RUN:
+            print(f"[demo] would open chat with {chat_key} and type {text}")
+            return True, f"demo: {text}"
+        if not focus_game():
+            return False, "Star Citizen window not found or not focusable"
+        ok = True
+        opener = parse(chat_key)
+
+        def tap(scan, ext=False, shift=False):
+            nonlocal ok
+            if shift:
+                ok = _send(0x2A, False, False) and ok
+            ok = _send(scan, ext, False) and ok
+            time.sleep(0.03)
+            ok = _send(scan, ext, True) and ok
+            if shift:
+                ok = _send(0x2A, False, True) and ok
+            time.sleep(0.03)
+        for scan, ext in opener:
+            tap(scan, ext)
+        time.sleep(0.45)   # let the chat box open before typing into it
+        for ch in text:
+            if ch == "_":
+                tap(SCAN["minus"], shift=True)
+            elif ch == "/":
+                tap(SCAN["slash"])
+            else:
+                tap(SCAN[ch])
+        time.sleep(0.1)
+        tap(SCAN["enter"])
+        return ok, text if ok else "Windows blocked the key press"

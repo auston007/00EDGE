@@ -1,8 +1,8 @@
 {
-  "version": "1.6.6",
-  "notes": "Tablet page: clear FULL SCREEN button, pinch to zoom with two-finger pan and a reset button | Install-as-app support for phones and tablets",
-  "zip": "Double-O-Edge-patch-1.6.6.zip",
-  "sha256": "ae6882846ed547884e1a4e51be5adec790c75763fbfac2449a869c8fdb692833",
+  "version": "1.6.7",
+  "notes": "ON FOOT tab: Emotes button with all 32 emotes plus a sign language pop-up | Helmet button holds the key longer | Fix: buttons inside pop-ups inside pop-ups now work",
+  "zip": "Double-O-Edge-patch-1.6.7.zip",
+  "sha256": "c86e65c26f6d560d9799af1931f36d883e32756c6f002c052af7b5097097a698",
   "layout": true,
-  "layout_since": "1.6.0"
+  "layout_since": "1.6.7"
 }

@@ -89,13 +89,17 @@ def load_layout():
     return layout_cache["applied"]
 
 
+def _with_popups(buttons):
+    for b in buttons:
+        yield b
+        yield from _with_popups(b.get("popup", {}).get("buttons", []))   # buttons inside a pop-up panel, and pop-ups inside those
+
+
 def all_buttons(data):
     yield from data["fixed"]
     for mode in data["modes"].values():
         for group in mode["groups"]:
-            for b in group["buttons"]:
-                yield b
-                yield from b.get("popup", {}).get("buttons", [])   # buttons inside a button's pop-up panel
+            yield from _with_popups(group["buttons"])
 
 
 # ---------- telemetry ----------
@@ -860,6 +864,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(404, {"error": "unknown button"})
         if not button["key"]:
             return self.send(200, {"ok": False, "note": "No keyboard key for this in your game settings"})
+        if button.get("say"):   # an emote: open chat, type the slash command, send it
+            ok, note = keys.say(button["key"], button["say"])
+            return self.send(200, {"ok": ok, "note": note})
         ok, note = keys.press(button["key"], button.get("hold", 60))
         self.send(200, {"ok": ok, "note": note})
 
