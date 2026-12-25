@@ -18,8 +18,16 @@ if (Test-Path $cfg) {
 }
 $exes = @($exes | Where-Object { $_ } | Select-Object -Unique)
 
+# Windows names the rule it makes when a question is cancelled "python.exe" (or "pythonw.exe"), pointing at whichever Python
+# it saw. Match by program file name as well as by the exact paths above, so it is found wherever Python is installed.
+function Test-IsPython($prog) {
+  if (-not $prog) { return $false }
+  if ($exes -contains $prog) { return $true }
+  $leaf = Split-Path $prog -Leaf
+  return ($leaf -ieq "python.exe" -or $leaf -ieq "pythonw.exe")
+}
 function Get-PythonBlocks {
-  @(Get-NetFirewallApplicationFilter | Where-Object { $exes -contains $_.Program } | Get-NetFirewallRule |
+  @(Get-NetFirewallApplicationFilter | Where-Object { Test-IsPython $_.Program } | Get-NetFirewallRule |
     Where-Object { $_.Direction -eq "Inbound" -and $_.Action -eq "Block" })
 }
 
@@ -36,7 +44,7 @@ Write-Host "Double-O Edge: letting your home network in..."
 netsh advfirewall firewall delete rule name="Double-O Edge tablet" | Out-Null
 netsh advfirewall firewall add rule name="Double-O Edge tablet" dir=in action=allow protocol=TCP localport=8777 profile=any remoteip=localsubnet | Out-Null
 $gone = 0
-foreach ($r in (Get-PythonBlocks)) { $r | Remove-NetFirewallRule; $gone++ }
+foreach ($r in (Get-PythonBlocks)) { Write-Host ("Removing block rule: " + $r.DisplayName); $r | Remove-NetFirewallRule; $gone++ }
 if ($gone -gt 0) { Write-Host "Removed $gone Windows block rule(s) for Python." }
 Write-Host ""
 Write-Host "Done. You can close this window."

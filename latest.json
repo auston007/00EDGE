@@ -1,8 +1,8 @@
 {
-  "version": "1.6.4",
-  "notes": "Tablet: the setup button now also clears a Windows Block rule for Python, checks Windows' 'block all incoming' setting and other security software, and says what it found | Tablet: Open tablet port.vbs and Enable tablet access.vbs use the same stronger fix",
-  "zip": "Double-O-Edge-patch-1.6.4.zip",
-  "sha256": "0824b8a28c06cfb94dfff2660492c41adf76c0c479ceb586db40ed6ab2ea6edf",
+  "version": "1.6.5",
+  "notes": "Tablet setup button now finds Windows Python block rules wherever Python is installed, and says which rule it removed",
+  "zip": "Double-O-Edge-patch-1.6.5.zip",
+  "sha256": "6ac6097b76e51de240470ac05aab75d505481d4b817ae73600eb8abac26d8e4a",
   "layout": true,
   "layout_since": "1.6.0"
 }

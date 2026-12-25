@@ -1,2 +1,1 @@
-Tablet: the setup button now also clears a Windows Block rule for Python, checks Windows' 'block all incoming' setting and other security software, and says what it found
-Tablet: Open tablet port.vbs and Enable tablet access.vbs use the same stronger fix
+Tablet setup button now finds Windows Python block rules wherever Python is installed, and says which rule it removed
