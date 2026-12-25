@@ -1,4 +1,2 @@
-ON FOOT: Emotes pop-up with a key for every emote, and a SET UP EMOTE KEYS button that adds them to your game keybinds without changing your other keys
-The helper now reads your exported keybind files so buttons follow your real keys
-TURRET tab gets Shield faces
-Helmet button uses the game's default Left Alt+H
+ON FOOT: new Sign language pop-up (16 signs typed into the game chat)
+SEATED tab gets Shield faces
