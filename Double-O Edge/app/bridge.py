@@ -304,6 +304,42 @@ def tablet_url():
     return "http://%s:8777/" % ip if ip else None
 
 
+FW_NAME = "Double-O Edge tablet"
+_fw_cache = [0.0, None]
+
+
+def firewall_rule():
+    """Does Windows have our allow rule for port 8777? True/False, or None when it can't be told (not Windows)."""
+    if sys.platform != "win32":
+        return None
+    if time.time() - _fw_cache[0] < 3:
+        return _fw_cache[1]
+    try:
+        out = subprocess.run(["netsh", "advfirewall", "firewall", "show", "rule", "name=" + FW_NAME], capture_output=True, text=True,
+                             timeout=8, creationflags=0x08000000).stdout
+        found = FW_NAME in out and "8777" in out
+    except (OSError, subprocess.SubprocessError):
+        found = None
+    _fw_cache[:] = [time.time(), found]
+    return found
+
+
+def open_firewall():
+    """Ask Windows (it shows its own Yes/No prompt on this PC) to allow port 8777 from the home network only."""
+    if sys.platform != "win32":
+        return False
+    import ctypes
+    args = ('/c netsh advfirewall firewall delete rule name="%s" >nul 2>&1 & netsh advfirewall firewall add rule name="%s" '
+            'dir=in action=allow protocol=TCP localport=8777 profile=any remoteip=localsubnet') % (FW_NAME, FW_NAME)
+    _fw_cache[0] = 0.0
+    return ctypes.windll.shell32.ShellExecuteW(None, "runas", "cmd.exe", args, None, 0) > 32
+
+
+def tablet_status(server):
+    return {"on": bool(server.lan), "url": tablet_url(), "code": server.code if server.lan else "", "firewall": firewall_rule(),
+            "windows": sys.platform == "win32"}
+
+
 LOGIN_PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Double-O Edge</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a0b0d">
 <style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0a0b0d;color:#e9ecf1;font-family:system-ui,sans-serif}
@@ -586,6 +622,10 @@ class Handler(BaseHTTPRequestHandler):
             if not self.paired():
                 return self.send(403, {"error": "forbidden"})
             return self.send(200, fleet_data())
+        if self.path == "/tablet":   # the TABLET box on the panel: status of tablet access, only to this PC
+            if not (self.paired() and self.loopback()):
+                return self.send(403, {"error": "this PC only"})
+            return self.send(200, tablet_status(self.server))
         if self.path == "/lan":   # tablet address for the PC's own page to show; only to this PC
             if not (self.local() and self.loopback()):
                 return self.send(403, {"error": "this PC only"})
@@ -628,10 +668,28 @@ class Handler(BaseHTTPRequestHandler):
         raw = self.rfile.read(min(size, 1000)) if size <= 1000 else b""
         if size > 1000:
             self.close_connection = True   # too big to be ours: don't try to reuse this connection
-        if not self.paired() or self.path not in ("/press", "/rep/read", "/rep/save", "/rep/manual", "/game/path", "/update/apply", "/update/check", "/whatsnew/dismiss", "/report/copy", "/report/send", "/bp/own", "/tel/pass", "/team/new", "/team/join", "/team/leave", "/team/set"):
+        if not self.paired() or self.path not in ("/press", "/rep/read", "/rep/save", "/rep/manual", "/game/path", "/update/apply", "/update/check", "/whatsnew/dismiss", "/report/copy", "/report/send", "/bp/own", "/tel/pass", "/team/new", "/team/join", "/team/leave", "/team/set", "/tablet/setup", "/tablet/off"):
             return self.send(403, {"error": "forbidden"})
         try:
             body = json.loads(raw)
+            if self.path in ("/tablet/setup", "/tablet/off"):   # one button: tablet access on + Windows firewall, or off
+                if not self.loopback():
+                    return self.send(403, {"error": "press this on the PC"})
+                if self.path == "/tablet/off":
+                    if LAN.exists():
+                        LAN.unlink()
+                        dbg("tablet access: off")
+                        threading.Timer(1.0, restart_self, args=("tablet access off",)).start()
+                    return self.send(200, {"ok": True})
+                asked = False
+                if firewall_rule() is False:
+                    asked = open_firewall()
+                    dbg("tablet access: asked Windows to open port 8777 -> %s" % asked)
+                if not self.server.lan:
+                    LAN.write_text("", encoding="ascii")
+                    dbg("tablet access: on")
+                    threading.Timer(1.5, restart_self, args=("tablet access on",)).start()
+                return self.send(200, {"ok": True, "prompt": asked})
             if self.path == "/team/new":   # share with friends: make a friend code and start
                 dbg("team: started a new code")
                 return self.send(200, share.start())

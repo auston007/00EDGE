@@ -1,3 +1,3 @@
-Party: players whose ids start with 5 now show, and members who leave the party drop off the list
-Contracts: the player who shared a contract is counted in the crew and a Shared by line shows who sent it
-REP: the mobiGlas reader now works on a fresh faction with only a short first-rank bar
+Tablet: new TABLET OR ANOTHER PC box on the REPORT ISSUE screen, one button turns on tablet access and asks Windows to let your home network in, then shows the address and code
+Tablet: Enable tablet access.vbs and the new app/Open tablet port.vbs open the Windows firewall port for your home network only
+Fixes 'site can't be found' on a tablet or another PC

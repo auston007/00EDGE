@@ -91,9 +91,14 @@ The long version of each step follows.
    touches your lists or your edge-data.js.
 
 5. USE IT ON A TABLET, PHONE OR ANOTHER COMPUTER (same home network)
-   a. On the game PC double-click "Enable tablet access.vbs". It restarts the helper and shows an
-      address like http://192.168.1.20:8777/ and a pairing code. If Windows asks about the
-      firewall, tick Private networks and click Allow.
+   a. Easiest: on the game PC open the panel (Edge or browser), tap REPORT ISSUE, then tap the big
+      button in the TABLET OR ANOTHER PC box. It turns tablet access on, asks Windows to let your
+      home network in (click Yes), and then shows the address and code to use. Or do it the older
+      way: double-click "Enable tablet access.vbs". It restarts the helper and shows an
+      address like http://192.168.1.20:8777/ and a pairing code. It also asks Windows (one
+      click on Yes) to let devices on your own home network in; without that the other device
+      says "site can't be found". If you updated from an older version and that is what you
+      see, double-click app\Open tablet port.vbs once, then try again.
    b. On the other device open that address in a browser and type the code once.
    c. Tapping buttons there presses the keys on the game PC. The game keeps focus.
    d. On an iPad use Share > Add to Home Screen for a full-screen icon. Landscape works best.

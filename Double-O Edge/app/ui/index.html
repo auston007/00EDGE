@@ -542,9 +542,43 @@ function drawReport(){
   const pi=document.createElement("input");pi.placeholder="three-words-like-this";pi.style.cssText="font:inherit;font-size:1vw;padding:.6vw;background:#1d2027;color:#e9ecf1;border:1px solid #343945;border-radius:.4vw;user-select:text";
   const pb=el("button","SAVE PASSPHRASE","rptbtn"),pm=el("p","");pm.style.cssText="font-size:.9vw;color:#7ff0ae";
   pb.onclick=async()=>{const j=await repCall("/tel/pass",{pass:pi.value});pm.style.color=j.ok?"#7ff0ae":"#ff6a72";pm.textContent=j.ok?"Saved. The link should go live in a few seconds.":(j.error||"Could not save it");if(j.ok)pi.value=""};
-  pw.append(pt,pi,pb,pm);a.append(pw);
-  const pre=el("pre",reportText||"Loading...","rptpre");b.append(el("h2","Details"),pre);
-  g.className="";g.replaceChildren(a,b);
+  pw.append(pt,pi,pb,pm);
+  const pre=el("pre",reportText||"Loading...","rptpre");b.append(el("h2","Details"),pre,pw);
+  const t=tabletBox();t.style.flex="1.1";t.style.overflow="auto";
+  g.className="";g.replaceChildren(a,t,b);
+}
+let tabletMsg="";
+function tabletBox(){
+  const t=el("div",null,"box group");t.style.cssText+=";display:flex;flex-direction:column;gap:.3vw;min-width:0";
+  const draw=async()=>{
+    if(!document.body.contains(t))return;   // screen was left: stop polling
+    let j;try{j=await(await fetch(BRIDGE+"/tablet",{headers:{"X-00Edge-Key":code()}})).json()}catch(e){j={down:1}}
+    if(!document.body.contains(t))return;
+    const rows=[el("h2","Tablet or another PC")];
+    if(j.down){rows.push(el("p","Reconnecting to the helper... (it restarts for a few seconds after a change)"));t.replaceChildren(...rows);setTimeout(draw,2500);return}
+    if(j.error){rows.push(el("p","Open this screen on the PC itself (the Edge or the browser on the PC) to set up a tablet."));t.replaceChildren(...rows);setTimeout(draw,4000);return}
+    const tick=(ok,txt)=>{const d=el("div",(ok?"\u2714 ":"\u2716 ")+txt);d.style.cssText="font-size:.95vw;font-weight:700;color:"+(ok?"#7ff0ae":"#ff6a72");return d};
+    const fw=j.firewall!==false;   // null (not Windows) counts as fine
+    rows.push(tick(j.on,j.on?"Tablet access is ON":"Tablet access is OFF"),tick(fw,fw?"Windows firewall is OK":"Windows firewall is blocking"));
+    const ready=j.on&&fw&&j.url;
+    if(ready){
+      const a1=el("p","On the tablet or other PC (same Wi-Fi), open:");a1.style.cssText="font-size:.85vw;margin:.3vw 0 0";
+      const u=el("div",j.url);u.style.cssText="font-size:1.15vw;font-weight:800;color:#fff;word-break:break-all;user-select:text";
+      const c1=el("p","then type this code once:");c1.style.cssText="font-size:.85vw;margin:.3vw 0 0";
+      const cd=el("div",j.code);cd.style.cssText="font-size:1.5vw;font-weight:800;letter-spacing:.15vw;color:#7ff0ae;user-select:text";
+      rows.push(a1,u,c1,cd);
+    }
+    const btn=el("button",ready?"TURN OFF TABLET ACCESS":(j.on?"FIX WINDOWS FIREWALL":"SET UP TABLET ACCESS"),"rptbtn");
+    btn.onclick=async()=>{
+      btn.disabled=true;
+      const r=await repCall(ready?"/tablet/off":"/tablet/setup",{});
+      tabletMsg=r.error?r.error:ready?"Turned off. The panel reconnects in a few seconds.":r.prompt?"Windows will ask you a question on this PC: click YES. Then wait about 10 seconds here.":"Setting up. Wait about 10 seconds here.";
+      draw()};
+    btn.style.cssText+=";min-height:3vw;font-size:1.1vw";rows.push(btn);
+    if(!ready&&!j.on||!ready&&!fw){const h=el("p","One button does everything. If a Windows window asks a question, click Yes.");h.style.cssText="font-size:.9vw;margin:0";rows.push(h)}
+    if(tabletMsg){const m=el("div",tabletMsg,"rptmsg");rows.push(m)}
+    t.replaceChildren(...rows);setTimeout(draw,3000)};
+  setTimeout(draw,50);return t;
 }
 function drawButtons(mode){
   if(mode!=="rep")reading=null;
