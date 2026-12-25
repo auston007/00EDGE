@@ -1,8 +1,8 @@
 {
-  "version": "1.6.5",
-  "notes": "Tablet setup button now finds Windows Python block rules wherever Python is installed, and says which rule it removed",
-  "zip": "Double-O-Edge-patch-1.6.5.zip",
-  "sha256": "6ac6097b76e51de240470ac05aab75d505481d4b817ae73600eb8abac26d8e4a",
+  "version": "1.6.6",
+  "notes": "Tablet page: clear FULL SCREEN button, pinch to zoom with two-finger pan and a reset button | Install-as-app support for phones and tablets",
+  "zip": "Double-O-Edge-patch-1.6.6.zip",
+  "sha256": "ae6882846ed547884e1a4e51be5adec790c75763fbfac2449a869c8fdb692833",
   "layout": true,
   "layout_since": "1.6.0"
 }

@@ -408,20 +408,55 @@ button{background:#ff3b45;border-color:#ff3b45;font-weight:700}p{color:#9aa1ad;f
 # Browser page: shows the panel at the Edge's wide shape, scaled to fit the window (the panel sizes everything in
 # viewport units, so it lives in an iframe whose size we control) and reloads it when the panel file changes.
 BROWSER_PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Double-O Edge</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#050607">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#050607"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="/manifest.json">
 <style>html,body{margin:0;height:100%;background:#050607;overflow:hidden}iframe{position:absolute;border:0;background:#0a0b0d}
-#fs{position:fixed;left:6px;bottom:6px;width:34px;height:34px;border-radius:8px;border:1px solid #2a2f38;background:#14161b;color:#7d8491;font-size:18px;opacity:.7;display:none}@media (pointer:coarse){#fs{display:block}}
+#fs{position:fixed;left:10px;bottom:10px;height:44px;padding:0 16px;border-radius:22px;border:1px solid #3a4150;background:#171a20;color:#c9d0dc;font:600 14px system-ui,sans-serif;letter-spacing:.06em;opacity:.9;display:none;z-index:5}@media (pointer:coarse){#fs{display:block}}
+#z{position:fixed;left:10px;bottom:64px;height:40px;padding:0 14px;border-radius:20px;border:1px solid #3a4150;background:#171a20;color:#c9d0dc;font:600 13px system-ui,sans-serif;display:none;z-index:5}
+#tip{position:fixed;left:10px;bottom:62px;max-width:min(420px,80vw);padding:10px 14px;border-radius:12px;background:#171a20;border:1px solid #3a4150;color:#c9d0dc;font:14px/1.4 system-ui,sans-serif;display:none;z-index:5}
 #hint{position:fixed;right:8px;bottom:6px;font:12px system-ui,sans-serif;color:#555b66;pointer-events:none}</style></head><body>
-<iframe id="f" src="/panel"></iframe><button id="fs" title="Full screen">&#x26F6;</button><div id="hint">v__VERSION__ · double-click the background for full screen</div>
+<iframe id="f" src="/panel" allow="fullscreen"></iframe><button id="fs">&#x26F6; FULL SCREEN</button><button id="z">RESET ZOOM</button><div id="tip"></div><div id="hint">v__VERSION__ · double-click the background for full screen</div>
 <script>
 const RATIO=2536/696,f=document.getElementById("f");
-function fit(){let w=innerWidth,h=w/RATIO;if(h>innerHeight){h=innerHeight;w=h*RATIO}
-  f.style.width=w+"px";f.style.height=h+"px";f.style.left=(innerWidth-w)/2+"px";f.style.top=(innerHeight-h)/2+"px"}
+let fit=function(){let w=innerWidth,h=w/RATIO;if(h>innerHeight){h=innerHeight;w=h*RATIO}
+  f.style.width=w+"px";f.style.height=h+"px";f.style.left=(innerWidth-w)/2+"px";f.style.top=(innerHeight-h)/2+"px"};
+let Z={s:1,x:0,y:0};const zb=document.getElementById("z");
+function applyZ(){f.style.transformOrigin="0 0";f.style.transform=Z.s>1.01?"translate("+Z.x+"px,"+Z.y+"px) scale("+Z.s+")":"none";zb.style.display=Z.s>1.01?"block":"none"}
+function resetZ(){Z={s:1,x:0,y:0};applyZ()}
+zb.onclick=resetZ;
+const _fit=fit;fit=function(){_fit();resetZ()};
 addEventListener("resize",fit);fit();
-document.body.addEventListener("dblclick",e=>{if(e.target===document.body)document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()});
-const toggleFs=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen()};
-document.getElementById("fs").onclick=toggleFs;
+// Pinch to zoom and two-finger drag to pan, done here so it also works in full screen. Taps and one-finger touches go to the panel as normal.
+function hookZoom(){let d;try{d=f.contentDocument}catch(e){return}if(!d||d.__z)return;d.__z=1;
+  d.documentElement.style.touchAction="pan-x pan-y";
+  let g=null;
+  const pts=e=>[e.touches[0],e.touches[1]],
+    L=()=>parseFloat(f.style.left)||0,T=()=>parseFloat(f.style.top)||0;
+  d.addEventListener("touchstart",e=>{if(e.touches.length!==2){g=null;return}
+    const[a,b]=pts(e),sx=(a.screenX+b.screenX)/2,sy=(a.screenY+b.screenY)/2,cx=(a.clientX+b.clientX)/2,cy=(a.clientY+b.clientY)/2;
+    g={d0:Math.hypot(a.screenX-b.screenX,a.screenY-b.screenY)||1,s0:Z.s,cx,cy,
+       ox:L()+Z.x+Z.s*cx-sx,oy:T()+Z.y+Z.s*cy-sy};e.preventDefault()},{passive:false});
+  d.addEventListener("touchmove",e=>{if(!g||e.touches.length!==2)return;e.preventDefault();
+    const[a,b]=pts(e),sx=(a.screenX+b.screenX)/2+g.ox,sy=(a.screenY+b.screenY)/2+g.oy,
+      s=Math.min(5,Math.max(1,g.s0*Math.hypot(a.screenX-b.screenX,a.screenY-b.screenY)/g.d0)),w=parseFloat(f.style.width),h=parseFloat(f.style.height);
+    Z.s=s;Z.x=Math.min(0,Math.max(w-w*s,sx-L()-s*g.cx));Z.y=Math.min(0,Math.max(h-h*s,sy-T()-s*g.cy));applyZ()},{passive:false});
+  d.addEventListener("touchend",e=>{if(e.touches.length<2)g=null});
+  d.addEventListener("gesturestart",e=>e.preventDefault());d.addEventListener("gesturechange",e=>e.preventDefault());}
+f.addEventListener("load",hookZoom);hookZoom();
+const de=document.documentElement,fsBtn=document.getElementById("fs"),tip=document.getElementById("tip");
+const canFs=!!(de.requestFullscreen||de.webkitRequestFullscreen),inFs=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const standalone=navigator.standalone||matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches;
+if(standalone)fsBtn.style.display="none";
+function say(t,ms){tip.textContent=t;tip.style.display="block";clearTimeout(say.t);say.t=setTimeout(()=>tip.style.display="none",ms||9000)}
+function toggleFs(){
+  if(inFs()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+  if(!canFs){say(/iPhone|iPod/.test(navigator.userAgent)?"iPhone can't do full screen in Safari. Tap Share, then Add to Home Screen, and open it from the new icon.":"This browser has no full screen. Try Chrome, or use the browser menu: Add to Home screen / Install app.");return}
+  try{const r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(()=>say("Full screen was refused. Use the browser menu: Add to Home screen / Install app."))}catch(e){say("Full screen was refused.")}
+}
+fsBtn.onclick=toggleFs;
+function fsChange(){const on=!!inFs();fsBtn.style.display=on||standalone?"none":"";if(!on&&matchMedia("(pointer:coarse)").matches&&!standalone)fsBtn.style.display="block";if(on)say("Swipe down from the top edge (or press Esc) to leave full screen.",4000);fit()}
+document.addEventListener("fullscreenchange",fsChange);document.addEventListener("webkitfullscreenchange",fsChange);
+document.body.addEventListener("dblclick",e=>{if(e.target===document.body)toggleFs()});
 fetch("/lan").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.on&&j.url)document.getElementById("hint").textContent="Tablet: open "+j.url+" and type code "+j.code+" · v__VERSION__"}).catch(()=>{});
 let seen=null;
 async function watch(){try{const h=(await(await fetch("/ui/hash")).json()).hash;
@@ -614,12 +649,12 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def send_page(self, html):
+    def send_page(self, html, ctype="text/html; charset=utf-8"):
         """An HTML page for a normal browser tab. No CORS headers, so other websites can't read it, and it may
         only be framed by this same page, so another site can't float it invisibly over a button."""
         body = html.encode("utf-8")
         self.send_response(200)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Frame-Options", "SAMEORIGIN")
@@ -628,6 +663,9 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if self.path == "/manifest.json" and self.local():   # lets a tablet or phone install the page as a full-screen app
+            return self.send_page(json.dumps({"name": "Double-O Edge", "short_name": "00EDGE", "start_url": "/", "display": "fullscreen",
+                "orientation": "landscape", "background_color": "#050607", "theme_color": "#050607"}), "application/manifest+json")
         if self.path == "/" or self.path.startswith("/?") or self.path == "/panel":   # browser version of the panel
             if not self.local():
                 return self.send(403, {"error": "local only"})

@@ -1,1 +1,2 @@
-Tablet setup button now finds Windows Python block rules wherever Python is installed, and says which rule it removed
+Tablet page: clear FULL SCREEN button, pinch to zoom with two-finger pan and a reset button
+Install-as-app support for phones and tablets
