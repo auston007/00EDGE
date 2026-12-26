@@ -82,6 +82,6 @@ def apply(layout, binds):
                     b["key"] = binds[name]
                     b.pop("say", None)   # an emote the player has a key for: press that key instead of typing in chat
                 else:  # never press the old key for something that was moved elsewhere
-                    b["key"], b["label"] = "", b["label"] + " (no key)"
+                    b["key"], b["nokey"] = "", True   # the UI draws a big red X on it; the label (and so the id) stays the same
                 break
     return out

@@ -15,7 +15,8 @@ WHAT IT SHOWS AND DOES
 
 WHAT YOU NEED
 - Windows 10 or 11 and Star Citizen (LIVE).
-- Python 3.12 or newer from python.org. On the first installer screen tick "Add python.exe to PATH".
+- Python 3.12 or newer. If it is missing, the first setup installs it for you (Windows 10 and 11). If that ever fails,
+  a web page opens: install Python from python.org and tick "Add python.exe to PATH" on the first screen.
 - An internet connection the first time (it downloads its add-ons and the public reputation data).
 
 WHAT IT DOES NOT DO
@@ -50,3 +51,18 @@ public SCMDB data (github.com/KrovaxCode/SCMDB_DATA).
 
 UPDATES
 When a new version is ready, a green box appears at the top of the panel with what changed. Tap UPDATE NOW to install it, or LATER. Nothing installs by itself. Your pairing code, reputation numbers and settings are never touched. The old files are kept in app\.tmp\backup-v<old version> in case you want to go back.
+
+IF SOMETHING GOES WRONG
+- Panel says OFFLINE: wait a minute, then double-click "Double-O Edge" in this folder. The panel explains the steps itself.
+- An update broke something: tap REPORT ISSUE on the panel, then GO BACK TO vX (tap it twice). It puts the
+  previous version back and will not offer that update again until a newer one exists.
+- Too old to update by itself: download the newest version from github.com/auston007/00EDGE
+  (green Code button, Download ZIP), unzip it and double-click Double-O Edge.vbs there.
+
+KEYS AND THE RED X
+- Buttons press YOUR keys from the game's Keybindings. If you changed a key, the button uses yours.
+- A button with a big red X has no keyboard key in your game (cleared, or on a mouse, joystick or gamepad).
+  Set a keyboard key for it in the game's Options > Keybindings and the X goes away by itself.
+- Emotes: tap Emotes on the ON FOOT tab, then SET UP EMOTE KEYS. In the game open Options > Keybindings and import
+  the profile called doe-keybinds. It contains all your current keys plus a key for each emote, and it keeps
+  itself up to date when you change keys later, so importing it never undoes your changes.

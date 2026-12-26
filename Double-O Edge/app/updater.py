@@ -85,6 +85,8 @@ def compare(info, base):
             name = "/".join(parts)
         if ".tmp" in parts or ".." in parts or parts[-1] in KEEP:
             continue
+        if name in ("README.txt", "HOW-TO.txt"):
+            continue   # documents: they may differ between the owner's folder and the friend package without meaning anything
         if parts[0] in ("app", "Quartermaster", "Shopping List") or name in OK_TOP or name == "layout.json":
             live_files[name] = z.read(member)
     diff = []
@@ -117,6 +119,9 @@ def check(current):
         return None
     info = json.loads(fetch(base + "latest.json", 100_000))
     live = str(info["version"])
+    if newer(info["version"], current) and skipped() == str(info["version"]):
+        ahead = None
+        return None   # the player went back from this release on purpose: don't nag about it until a newer one exists
     if not newer(info["version"], current):
         try:
             ahead = ["version"] if newer(current, info["version"]) else compare(info, base)
@@ -124,7 +129,81 @@ def check(current):
             ahead = None
         return None
     ahead = None
-    return {"version": str(info["version"]), "notes": str(info.get("notes", ""))[:400]}
+    found = {"version": str(info["version"]), "notes": str(info.get("notes", ""))[:400]}
+    if too_old(info, current):
+        found["tooOld"] = TOO_OLD
+    return found
+
+
+TOO_OLD = ("This copy is too old to update by itself. Download the newest Double-O Edge from "
+           "github.com/auston007/00EDGE (green Code button, Download ZIP), unzip it, and double-click Double-O Edge.vbs in the new folder.")
+
+
+def too_old(info, current):
+    """A release can say "min_version": the oldest copy that can safely install it over itself."""
+    need = info.get("min_version")
+    return bool(need) and newer(need, current)
+
+
+def skipped():
+    try:
+        return (ROOT / ".tmp" / "skip-version.txt").read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+
+
+def _backups():
+    """(version, folder) of every saved copy older than the one installed, newest first."""
+    here = installed()
+    out = []
+    try:
+        for d in (ROOT / ".tmp").glob("backup-v*"):
+            v = d.name[len("backup-v"):]
+            if d.is_dir() and v and newer(here, v):
+                out.append((v, d))
+    except OSError:
+        pass
+    out.sort(key=lambda x: [int(n) for n in x[0].split(".") if n.isdigit()], reverse=True)
+    return out
+
+
+def previous():
+    """The version "go back" would restore, or None."""
+    b = _backups()
+    return b[0][0] if b else None
+
+
+def rollback():
+    """Put the files from before the last update back. Returns {"ok": True, "version": ...} or {"error": ...}."""
+    b = _backups()
+    if not b:
+        return {"error": "There is no earlier version saved on this PC."}
+    ver, folder = b[0]
+    here = installed()
+    files = [f for f in folder.rglob("*") if f.is_file()]
+    if not files:
+        return {"error": "The saved copy is empty, so nothing was changed."}
+    for f in files:
+        if f.suffix == ".py":
+            try:
+                compile(f.read_bytes(), str(f), "exec")   # never put a broken file back
+            except SyntaxError:
+                return {"error": "The saved copy is damaged, so nothing was changed."}
+    for f in files:
+        target = TOP / f.relative_to(folder)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        tmp = target.with_name(target.name + ".new")
+        tmp.write_bytes(f.read_bytes())
+        tmp.replace(target)
+    try:
+        if installed() != ver:
+            (TOP / "version.txt").write_text(ver + "\n", encoding="utf-8")
+        (ROOT / ".tmp").mkdir(exist_ok=True)
+        (ROOT / ".tmp" / "skip-version.txt").write_text(here, encoding="utf-8")
+        shutil.rmtree(folder, ignore_errors=True)   # used up: don't leave old copies around
+    except OSError:
+        pass
+    return {"ok": True, "version": ver, "files": len(files)}
 
 
 def apply(current=None):
@@ -134,6 +213,8 @@ def apply(current=None):
     if not base:
         return {"error": "This copy has no update address set."}
     info = json.loads(fetch(base + "latest.json", 100_000))
+    if too_old(info, current):
+        return {"error": TOO_OLD}
     if not newer(info["version"], current):
         return {"error": "Already up to date."}
     blob = fetch(base + str(info["zip"]).split("/")[-1])
@@ -164,6 +245,7 @@ def apply(current=None):
         if name.endswith(".py"):
             compile(data, name, "exec")   # a broken file stops the whole patch before anything is written
     backup = ROOT / ".tmp" / ("backup-v" + current)
+    shutil.rmtree(backup, ignore_errors=True)   # start the saved copy clean so "go back" restores exactly what was here
     for name, data in files.items():
         target = TOP / name
         if target.exists():

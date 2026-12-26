@@ -66,8 +66,9 @@ def status(actionmaps):
     return {"bound": bound, "total": len(ACTIONS), "file": written}
 
 
-def build(actionmaps, backup_dir):
-    """Write the keybind file. Returns {ok, added, kept, moved, file, backup} or {error}."""
+def build(actionmaps, backup_dir, quiet=False):
+    """Write the keybind file. Returns {ok, added, kept, moved, file, backup} or {error}.
+    quiet=True is the automatic refresh: no backup copy, and the file is only rewritten when its content changed."""
     try:
         dest_dir = folder(actionmaps)
         dest_dir.mkdir(parents=True, exist_ok=True)
@@ -76,7 +77,7 @@ def build(actionmaps, backup_dir):
         else:
             orig = ET.Element("ActionMaps")
         backup = None
-        if actionmaps.exists():
+        if actionmaps.exists() and not quiet:
             backup_dir.mkdir(parents=True, exist_ok=True)
             backup = backup_dir / ("actionmaps-before-emotes %s.xml" % datetime.datetime.now().strftime("%Y-%m-%d %H%M"))
             shutil.copy2(actionmaps, backup)
@@ -117,9 +118,27 @@ def build(actionmaps, backup_dir):
             added += 1
         ET.indent(root, space=" ")
         text = ET.tostring(root, encoding="unicode") + "\n"
-        with open(dest_dir / FILE_NAME, "w", encoding="utf-8", newline="") as f:
-            f.write(text.replace("\n", "\r\n"))
+        data = text.replace("\n", "\r\n").encode("utf-8")
+        target = dest_dir / FILE_NAME
+        try:
+            same = target.read_bytes() == data
+        except OSError:
+            same = False
+        if not same:
+            target.write_bytes(data)
         return {"ok": True, "added": added, "kept": len(have), "moved": moved, "file": str(dest_dir / FILE_NAME),
                 "backup": str(backup) if backup else ""}
     except (OSError, ET.ParseError) as e:
         return {"error": "Could not write the keybind file: %s" % e}
+
+
+def sync(actionmaps):
+    """Keep the keybind file equal to "everything you have bound in the game right now, plus an emote key for every emote",
+    so loading it again can never undo a key the player changed or added after the first setup.
+    Only does anything once the player has used SET UP EMOTE KEYS (the file exists). Returns the build result or None."""
+    try:
+        if not (folder(actionmaps) / FILE_NAME).exists() or not actionmaps.exists():
+            return None
+    except OSError:
+        return None
+    return build(actionmaps, None, quiet=True)

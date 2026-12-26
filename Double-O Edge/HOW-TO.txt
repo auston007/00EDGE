@@ -1,7 +1,7 @@
 DOUBLE-O EDGE: HOW TO
 
 QUICK START (5 steps)
-   1. Install Python from python.org (3.12 or newer). On the first screen tick "Add python.exe to PATH".
+   1. Python: nothing to do if you have it. If not, the setup installs it for you.
    2. Unzip this folder somewhere permanent, like Documents. Do not run it from inside the zip.
    3. Double-click "Double-O Edge.vbs". A window installs what it needs (a minute or two).
    4. Answer the questions that pop up: Xeneon Edge, web browser, Quartermaster, tablet. Say No to
@@ -21,7 +21,7 @@ DOING IT LATER
 The long version of each step follows.
 
 1. INSTALL (once)
-   a. Install Python 3.12 or newer from python.org. Tick "Add python.exe to PATH".
+   a. Python 3.12 or newer is needed. If it is missing, the setup installs it for you; if that fails it opens python.org (tick "Add python.exe to PATH").
    b. Unzip this folder somewhere permanent, like Documents. Do not run it from inside the zip.
    c. Double-click "Double-O Edge.vbs". The first time, a window installs what it needs (a minute
       or two) and turns on the game's telemetry feed.

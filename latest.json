@@ -1,8 +1,9 @@
 {
-  "version": "1.6.10",
-  "notes": "Your panel now shows the newest live version next to yours | The panel reloads itself after an update, no manual refresh needed",
-  "zip": "Double-O-Edge-patch-1.6.10.zip",
-  "sha256": "412ea31ddf82256bfebd46972aa82cfc389a24ea2400580dbb6f530090faf111",
+  "version": "1.6.11",
+  "notes": "Go back button on the report screen if an update goes wrong | Setup installs Python for you if it is missing | Offline screen explains what to do and recovers by itself | Missing add-ons are installed automatically after an update | Buttons with no key in your game get a red X | Emote keybind file stays in sync with your own keys | Asks for the game folder on the main screen if it cannot find it",
+  "zip": "Double-O-Edge-patch-1.6.11.zip",
+  "sha256": "4b90903ef260b6a9266411f93e1179d80f434a03f7ab0c66e88781c9e958e96a",
   "layout": true,
-  "layout_since": "1.6.9"
+  "layout_since": "1.6.9",
+  "min_version": "1.5.0"
 }

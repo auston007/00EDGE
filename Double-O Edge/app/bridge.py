@@ -6,6 +6,9 @@ and every request needs the pairing code.
 import argparse, urllib.parse, hashlib, hmac, http.cookies, importlib, ipaddress, json, math, os, pathlib, platform, re, secrets, socket, subprocess, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import selfheal
+selfheal.ensure(lambda m: print(m, file=sys.stderr))   # add-ons a fresh update needs, before anything imports them
+
 import binds
 import contracts
 import emotekeys
@@ -41,6 +44,16 @@ except OSError:
     VERSION = "?"
 UI = ROOT / "ui" / "index.html"   # the panel shown on the Edge; the widget in iCUE just loads it from here
 BOOT = str(int(time.time()))
+
+
+_prev = {"at": 0.0, "v": None}
+
+
+def previous_version():
+    """The version "go back" would restore (looked up at most every 10 seconds)."""
+    if time.time() - _prev["at"] > 10:
+        _prev["at"], _prev["v"] = time.time(), updater.previous()
+    return _prev["v"]
 
 
 def ui_build():
@@ -769,7 +782,7 @@ class Handler(BaseHTTPRequestHandler):
                 fresh = time.time() - state["frame_at"] < 3
                 out = {"frame": state["frame"] if fresh else None,
                        "link": state["link"] if fresh or state["link"] != "live" else "data paused",
-                       "server": state["server"], "rep": state.get("rep"), "party": state.get("party"), "update": state.get("update"), "whatsnew": state.get("whatsnew"), "ct": contracts.brief(), "team": share.view(), "version": VERSION, "build": ui_build(), "live": updater.live, "ahead": updater.ahead, "layout": layout, "layoutError": layout_cache["error"]}
+                       "server": state["server"], "rep": state.get("rep"), "party": state.get("party"), "update": state.get("update"), "whatsnew": state.get("whatsnew"), "ct": contracts.brief(), "team": share.view(), "version": VERSION, "build": ui_build(), "previous": previous_version(), "live": updater.live, "ahead": updater.ahead, "layout": layout, "layoutError": layout_cache["error"]}
             return self.send(200, out)
         self.send(404, {"error": "not found"})
 
@@ -782,7 +795,7 @@ class Handler(BaseHTTPRequestHandler):
         raw = self.rfile.read(min(size, 1000)) if size <= 1000 else b""
         if size > 1000:
             self.close_connection = True   # too big to be ours: don't try to reuse this connection
-        if not self.paired() or self.path not in ("/press", "/rep/read", "/rep/save", "/rep/manual", "/game/path", "/update/apply", "/update/check", "/whatsnew/dismiss", "/report/copy", "/report/send", "/bp/own", "/tel/pass", "/team/new", "/team/join", "/team/leave", "/team/set", "/tablet/setup", "/tablet/off", "/emotekeys/setup"):
+        if not self.paired() or self.path not in ("/press", "/rep/read", "/rep/save", "/rep/manual", "/game/path", "/update/apply", "/update/rollback", "/update/check", "/whatsnew/dismiss", "/report/copy", "/report/send", "/bp/own", "/tel/pass", "/team/new", "/team/join", "/team/leave", "/team/set", "/tablet/setup", "/tablet/off", "/emotekeys/setup"):
             return self.send(403, {"error": "forbidden"})
         try:
             body = json.loads(raw)
@@ -864,6 +877,15 @@ class Handler(BaseHTTPRequestHandler):
                         state["update"] = None
                     dbg("updated to v%s (%d files)" % (done["version"], done["files"]))
                 return self.send(200, done)
+            if self.path == "/update/rollback":   # "go back to the version before the last update"; only from this PC
+                if not self.loopback():
+                    return self.send(403, {"error": "this PC only"})
+                done = updater.rollback()
+                if done.get("ok"):
+                    with lock:
+                        state["update"] = None
+                    dbg("went back to v%s (%d files)" % (done["version"], done["files"]))
+                return self.send(200, done)
             if self.path == "/game/path":    # the player points us at their game folder
                 found = find_game_log(str(body["path"]))
                 if not found:
@@ -888,7 +910,7 @@ class Handler(BaseHTTPRequestHandler):
         if not button:
             return self.send(404, {"error": "unknown button"})
         if not button["key"]:
-            return self.send(200, {"ok": False, "note": "No keyboard key for this in your game settings"})
+            return self.send(200, {"ok": False, "note": "No keyboard key for this in your game settings (cleared, or on a mouse, joystick or gamepad). Set a keyboard key in Options > Keybindings."})
         if button.get("say"):   # an emote: open chat, type the slash command, send it
             ok, note = keys.say(button["key"], button["say"])
             return self.send(200, {"ok": ok, "note": note})
@@ -945,6 +967,27 @@ def watch_memory(limit_mb=700):
         n += 1
         if mb > limit_mb:
             restart_self("memory %.0f MB is over the %d MB limit" % (mb, limit_mb))
+
+
+def emote_sync_loop():
+    """Once the player has set up emote keys, keep the keybind file equal to their current game keys plus the emotes,
+    so loading it again never undoes a key they changed or added since."""
+    seen = None
+    while True:
+        time.sleep(20)
+        path = actionmaps["path"]
+        try:
+            st = path.stat()
+            stamp = (st.st_mtime_ns, st.st_size)
+        except (OSError, AttributeError):
+            continue
+        if stamp == seen:
+            continue
+        r = emotekeys.sync(path)
+        if r is not None and "error" not in r:
+            seen = stamp
+            if r.get("added") or r.get("moved"):
+                dbg("keybind file refreshed (%s new emote keys)" % r.get("added"))
 
 
 def watch_code():
@@ -1010,6 +1053,7 @@ def main():
         ports = [a.game_port] if a.game_port else [2942, 50051]
         threading.Thread(target=telemetry_loop, args=(ports,), daemon=True).start()
         threading.Thread(target=watch_code, daemon=True).start()
+        threading.Thread(target=emote_sync_loop, daemon=True).start()
         threading.Thread(target=updater.run, args=(state, lock, VERSION, dbg), daemon=True).start()
         threading.Thread(target=watch_memory, daemon=True).start()
     share.configure(ROOT / ".tmp")

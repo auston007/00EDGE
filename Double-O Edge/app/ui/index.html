@@ -17,7 +17,7 @@ h2{font-size:.85vw;letter-spacing:.18em;color:#ff3b45;text-transform:uppercase;m
 .bar{height:.75vw;background:#262a32;border-radius:1vw;overflow:hidden;margin-top:.2vw}.bar i{display:block;height:100%;width:0;background:#37c978}
 .low .bar i{background:#ff3b45}.low b{color:#ff3b45}
 button{font:inherit;color:inherit;background:#1d2027;border:1px solid #343945;border-radius:.5vw;font-size:1.1vw;cursor:pointer;touch-action:manipulation;min-height:0;overflow:hidden}
-button:active,button.hit{background:#ff3b45;border-color:#ff3b45}button.on{border-color:#ff3b45;color:#ff6a72}button.lit{border-color:#37c978;background:#16291f;color:#7ff0ae}
+button:active,button.hit{background:#ff3b45;border-color:#ff3b45}button.on{border-color:#ff3b45;color:#ff6a72}button.lit{border-color:#37c978;background:#16291f;color:#7ff0ae}button.nokey{position:relative;color:#6b707a;border-color:#ff3b45}button.nokey::after{content:"\2715";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3.2vw;font-weight:900;color:#ff3b45;text-shadow:0 0 .4vw #000}
 .listsbox{display:flex;flex-direction:column;min-height:0}.listsbody{flex:1;display:grid;grid-template-columns:1.2fr 1fr;gap:.8vw;min-height:0}
 .lcol{overflow:auto;min-height:0}.lcol h2{margin:.2vw 0}.lship{border:1px solid #343945;border-radius:.5vw;padding:.5vw;margin:.3vw 0;background:#14171d}.lship.child{margin-left:1.2vw;border-left:.25vw solid #ffb020}
 .lship b{font-size:1.4vw;display:block}.lship small,.litem small{color:#9aa1ad;font-size:1vw}.chip{display:inline-block;font-size:1vw;padding:.1vw .6vw;margin:.2vw .3vw 0 0;border:1px solid #343945;border-radius:2vw;background:#1d2027}.chip.mod{border-color:#ff6a72;color:#ff6a72}.chip small{margin-right:.3vw}
@@ -102,16 +102,16 @@ let backTo=null;   // what the Lists screen returns to
 let popNote="";   // a line of help under a pop-up's title (the emote key setup)
 async function emoteStatus(){
   try{const j=await(await fetch(BRIDGE+"/emotekeys",{headers:{"X-00Edge-Key":code()}})).json();
-    if(j.known)popNote=j.bound>=j.total?"All "+j.total+" emotes have a key in your game.":j.bound+" of "+j.total+" emotes have a key. Tap SET UP EMOTE KEYS to add the rest."+(j.file?" (The keybind file is already saved: load it in the game, Options > Keybindings.)":"");
+    if(j.known)popNote=j.bound>=j.total?"All "+j.total+" emotes have a key in your game.":j.bound+" of "+j.total+" emotes have a key. Tap SET UP EMOTE KEYS to add the rest."+(j.file?" (The keybind file is saved: in the game, Options > Keybindings, import the profile called doe-keybinds. It keeps all your own keys.)":"");
     else popNote="Start the game once so the helper can find it, then tap SET UP EMOTE KEYS.";
   }catch(e){popNote=""}
   if(popup){drawn="";render()}}
 async function emoteSetup(b,def){
   b.disabled=true;popNote="Working...";drawn="";render();
   const j=await repCall(def.call,{});
-  popNote=j.error?j.error:"Saved "+j.added+" new emote keys"+(j.kept?" (your "+j.kept+" existing emote keys were kept)":"")+(j.moved?"; "+j.moved+" use a different key because the first choice was taken":"")+". Last step, in the game: Options > Keybindings, then load the profile called Double-O Edge keybinds. Your other keys do not change.";
+  popNote=j.error?j.error:"Saved "+j.added+" new emote keys"+(j.kept?" (your "+j.kept+" existing emote keys were kept)":"")+(j.moved?"; "+j.moved+" use a different key because the first choice was taken":"")+". Last step, in the game: Options > Keybindings, then import the profile called doe-keybinds. Your own keys are all kept, and if you change keys later this file updates itself, so importing it never undoes them.";
   drawn="";render()}
-const key=def=>{const b=el("button",def.label);if(def.wide)b.style.gridColumn="1/-1";b.onclick=def.call?()=>emoteSetup(b,def):def.popup?()=>{popup=def.popup;popMode=lockMode||"auto";popNote="";drawn="";render();if(popup.buttons.some(x=>x.call))emoteStatus()}:def.view?()=>{if(lockMode===def.view){lockMode=backTo}else{backTo=lockMode;lockMode=def.view}drawn="";render()}:()=>press(b,def);if(def.state)stateBtns.push([b,def.state]);if(def.count)countBtns.push([b,def.label,def.count]);return b};
+const key=def=>{const b=el("button",def.label);if(def.nokey){b.classList.add("nokey");b.title="Your game has no keyboard key for this"}if(def.wide)b.style.gridColumn="1/-1";b.onclick=def.call?()=>emoteSetup(b,def):def.popup?()=>{popup=def.popup;popMode=lockMode||"auto";popNote="";drawn="";render();if(popup.buttons.some(x=>x.call))emoteStatus()}:def.view?()=>{if(lockMode===def.view){lockMode=backTo}else{backTo=lockMode;lockMode=def.view}drawn="";render()}:()=>press(b,def);if(def.state)stateBtns.push([b,def.state]);if(def.count)countBtns.push([b,def.label,def.count]);return b};
 
 let reading=null,folderOpen=false;   // faction row being read from mobiGlas
 async function repCall(path,body){
@@ -548,7 +548,15 @@ function drawReport(){
   const c=el("button","OPEN REPORT FORM","rptbtn");c.onclick=copyReport;
   const uc=el("button","CHECK FOR UPDATES","rptbtn");uc.onclick=async()=>{reportMsg="Checking...";delete g.dataset.report;drawReport();const j=await repCall("/update/check",{});
     reportMsg=j.error?j.error:j.latest?"Version "+j.latest+" is available. The banner at the bottom of the panel has UPDATE NOW.":"You are up to date (version "+j.current+").";delete g.dataset.report;if(lockMode==="report")drawReport()};
-  a.append(c,uc,el("div",reportMsg,"rptmsg"));
+  const rows=[c,uc];
+  if(data&&data.previous){const rb=el("button","GO BACK TO v"+data.previous,"rptbtn");let armed=false;
+    rb.onclick=async()=>{if(!armed){armed=true;rb.textContent="TAP AGAIN: GO BACK TO v"+data.previous;setTimeout(()=>{armed=false;rb.textContent="GO BACK TO v"+data.previous},5000);return}
+      reportMsg="Going back...";delete g.dataset.report;drawReport();const j=await repCall("/update/rollback",{});
+      reportMsg=j.ok?"Went back to version "+j.version+". The panel restarts in a few seconds.":(j.error||"Could not go back");delete g.dataset.report;if(lockMode==="report")drawReport();if(j.ok)setTimeout(()=>location.reload(),8000)};
+    rows.push(rb)}
+  rows.forEach(x=>{x.style.minHeight="3vw";x.style.fontSize=".85vw"});
+  if(rows.length>2){const row=el("div");row.style.cssText="display:flex;gap:.4vw";row.append(rows[1],rows[2]);rows.forEach(x=>{x.style.flex="1";x.style.minWidth="0"});rows.splice(1,2,row)}
+  a.append(...rows,el("div",reportMsg,"rptmsg"));
   const pw=el("div");pw.style.cssText="margin-top:.8vw;display:flex;flex-direction:column;gap:.4vw";
   const pt=el("p","Game passphrase (5.0): the Edge normally reads it from the game by itself. Only if the status says it is needed or wrong: in the game open Options, Comms FOIP VR & Head Tracking, tap Game Telemetry Passphrase to copy it, then paste it here.");pt.style.cssText="font-size:.9vw";
   const pi=document.createElement("input");pi.placeholder="three-words-like-this";pi.style.cssText="font:inherit;font-size:1vw;padding:.6vw;background:#1d2027;color:#e9ecf1;border:1px solid #343945;border-radius:.4vw;user-select:text";
@@ -700,6 +708,15 @@ function bul(t){return String(t||"").split(/\n| \| /).map(x=>x.trim()).filter(Bo
 function paintUpdate(u){
   const box=$("upd"),n=data.whatsnew;
   const needPass=/passphrase/.test(data.link||"")&&/needed|wrong/.test(data.link||"");
+  const needFolder=!!(data.rep&&data.rep.needFolder);
+  if(needFolder&&!(u&&u.version!==hiddenUpdate)&&!(n&&n.version!==seenNews)){   // the helper can't find the game: ask right here
+    if(box.dataset.v!=="folder"){box.dataset.v="folder";
+      const i=document.createElement("input");i.placeholder="D:\\Games\\StarCitizen";i.style.cssText="font:inherit;font-size:1.1vw;padding:.5vw;background:#1d2027;color:#e9ecf1;border:1px solid #343945;border-radius:.4vw;user-select:text;min-width:18vw";
+      const m=el("span",""),ok=el("button","USE THIS FOLDER");
+      ok.onclick=async()=>{const j=await repCall("/game/path",{path:i.value});m.textContent=j.ok?"Found it. Restarting the helper, give it 20 seconds.":(j.error||"Could not use that folder")};
+      box.replaceChildren(el("b","Can't find Star Citizen"),el("div","Paste the folder it is installed in (the one that has LIVE inside), like D:\\Games\\StarCitizen"),i,ok,m)}
+    box.classList.add("on");return}
+  if(box.dataset.v==="folder"){delete box.dataset.v;box.classList.remove("on")}
   if(needPass&&!(u&&u.version!==hiddenUpdate)&&!(n&&n.version!==seenNews)){   // 5.0: the game wants its passphrase; ask right here, on the Edge, a browser or a tablet
     if(box.dataset.v!=="pass"){box.dataset.v="pass";
       const i=document.createElement("input");i.placeholder="game passphrase, like three-words-here";i.style.cssText="font:inherit;font-size:1.1vw;padding:.5vw;background:#1d2027;color:#e9ecf1;border:1px solid #343945;border-radius:.4vw;user-select:text;min-width:18vw";
@@ -720,6 +737,7 @@ function paintUpdate(u){
     if(j.ok){box.replaceChildren(el("span","Updated to "+j.version+". The panel restarts in a few seconds."));setTimeout(()=>location.reload(),8000)}
     else box.replaceChildren(el("span",j.error||"Update failed"),later)};
   later.onclick=()=>{hiddenUpdate=u.version;box.classList.remove("on")};
+  if(u.tooOld){box.replaceChildren(el("b","New version "+u.version),el("div",u.tooOld),later);return}
   box.replaceChildren(el("b","New version "+u.version),el("div",bul(u.notes)),go,later);
 }
 function wait(t,s){$("mode").textContent=t;$("sub").textContent=s}
@@ -730,6 +748,16 @@ function housekeeping(){
   if(now-heapAt>600000){heapAt=now;fetch(BRIDGE+"/ui/hash?heap="+Math.round(mem)).catch(()=>{})}
   if(mem>200||now-born>6*3600*1000)location.reload();
 }
+let fails=0,offlineShown=false;
+function showOffline(){   // the helper has not answered for a few seconds: say what to do
+  if(offlineShown)return;offlineShown=true;drawn="";
+  const g=$("groups"),b=el("div",null,"box group");b.style.flex="1";
+  b.append(el("h2","The Double-O Edge helper is not answering"),
+    el("p","1. Just turned the PC on, or an update just installed? Wait about a minute. It starts by itself.","rptp"),
+    el("p","2. Still offline? On the PC, open your Double-O Edge folder and double-click \"Double-O Edge\" (the script file). That starts or restarts it.","rptp"),
+    el("p","3. Still offline? Open the file helper.log in the folder %LOCALAPPDATA%\\Double-O Edge and send its last lines to whoever set this up.","rptp"),
+    el("p","On a tablet or phone: the PC must be on with the helper running, and tablet access turned on (double-click \"Enable tablet access\").","rptp"));
+  g.replaceChildren(b)}
 let myBuild=null;   // which build of the helper and panel this page started with; a different one means an update landed: reload
 async function poll(){
   let next=500;
@@ -738,8 +766,9 @@ async function poll(){
     const r=await fetch(BRIDGE+"/state",{headers:{"X-00Edge-Key":code()},signal:ctl.signal});
     if(r.status===403){clearTimeout(stop);wait("PAIR ME","Type the pairing code from the PC window into this widget's settings");next=2000}
     else{const t=await r.text();clearTimeout(stop);
+      fails=0;if(offlineShown){location.reload();return}   // the helper is back: start the page fresh
       if(t!==lastText||Date.now()-renderedAt>5000){lastText=t;renderedAt=Date.now();data=JSON.parse(t);if(data.build){if(myBuild&&myBuild!==data.build){location.reload();return}myBuild=data.build}render()}}
-  }catch(e){lastText="";wait("OFFLINE","Start Double-O Edge on the PC");next=2000}
+  }catch(e){lastText="";wait("OFFLINE","Start Double-O Edge on the PC");if(++fails>=3)showOffline();next=2000}
   housekeeping();
   setTimeout(poll,next);
 }

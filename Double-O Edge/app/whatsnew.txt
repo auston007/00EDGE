@@ -1,2 +1,7 @@
-Your panel now shows the newest live version next to yours
-The panel reloads itself after an update, no manual refresh needed
+Go back button on the report screen if an update goes wrong
+Setup installs Python for you if it is missing
+Offline screen explains what to do and recovers by itself
+Missing add-ons are installed automatically after an update
+Buttons with no key in your game get a red X
+Emote keybind file stays in sync with your own keys
+Asks for the game folder on the main screen if it cannot find it
