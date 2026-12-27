@@ -463,6 +463,10 @@
        "action": "player/toggleEquipHelmet"
       },
       {
+       "label": "Wipe visor",
+       "key": "lalt+x"
+      },
+      {
        "label": "Thought menu",
        "key": "lalt+f",
        "action": "player_choice/pc_personal_thought"

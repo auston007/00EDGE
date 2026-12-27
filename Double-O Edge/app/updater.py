@@ -10,6 +10,7 @@ import hashlib, io, json, pathlib, shutil, time, urllib.request, zipfile
 ROOT = pathlib.Path(__file__).resolve().parent
 TOP = ROOT.parent
 URL_FILE = TOP / "update-url.txt"
+PUBLIC = "https://raw.githubusercontent.com/auston007/00EDGE/main/"   # where releases are published; used only to LOOK when a copy has no update address
 KEEP = {"pair.txt", "rep_set.json", "rep_start.json", "game-folder.txt", "lan-on.txt", "open-browser.txt", "update-url.txt", "edge-data.js", "fleet-file.txt"}
 OK_TOP = {"version.txt", "README.txt", "HOW-TO.txt"}   # files at the top level a patch may replace (layout.json only when the release says so)
 
@@ -115,10 +116,17 @@ def check(current):
     """The newest release if it is newer than ours, else None."""
     global live, ahead
     base = base_url()
-    if not base:
-        return None
+    view_only = not base   # the owner's copy has no update address on purpose (it must never update itself): still look, only to show the live number and whether it is ahead
+    if view_only:
+        base = PUBLIC
     info = json.loads(fetch(base + "latest.json", 100_000))
     live = str(info["version"])
+    if view_only:
+        try:
+            ahead = ["version"] if newer(current, info["version"]) else (None if current != str(info["version"]) else compare(info, base))
+        except Exception:
+            ahead = None
+        return None
     if newer(info["version"], current) and skipped() == str(info["version"]):
         ahead = None
         return None   # the player went back from this release on purpose: don't nag about it until a newer one exists
@@ -320,7 +328,7 @@ def run(state, lock, current, log=print):
         log("whats-new check failed: %s" % e)
     while True:
         try:
-            found = check(installed()) if base_url() else None
+            found = check(installed())
             with lock:
                 state["update"] = found
         except Exception as e:
