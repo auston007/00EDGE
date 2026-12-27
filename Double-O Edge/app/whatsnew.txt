@@ -1,1 +1,3 @@
-New Wipe visor button on ON FOOT (Left Alt + X)
+Recorder for test sessions (off unless test-mode.txt exists)
+Clearer note when a button has no keyboard key
+Helper logs the seat the game reports

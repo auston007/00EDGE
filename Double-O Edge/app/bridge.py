@@ -6,6 +6,7 @@ and every request needs the pairing code.
 import argparse, urllib.parse, hashlib, hmac, http.cookies, importlib, ipaddress, json, math, os, pathlib, platform, re, secrets, socket, subprocess, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import testmode
 import selfheal
 selfheal.ensure(lambda m: print(m, file=sys.stderr))   # add-ons a fresh update needs, before anything imports them
 
@@ -219,6 +220,7 @@ def telemetry_loop(ports):
                                 d = clean(json_format.MessageToDict(msg, preserving_proto_field_name=True))
                                 with lock:
                                     state.update(frame=d, frame_at=time.time(), link="live")
+                                note_seat(d)
                         except grpc.RpcError as e:
                             if e.code() == grpc.StatusCode.UNAUTHENTICATED and pw != tries[-1]:
                                 continue   # try the next passphrase
@@ -782,7 +784,7 @@ class Handler(BaseHTTPRequestHandler):
                 fresh = time.time() - state["frame_at"] < 3
                 out = {"frame": state["frame"] if fresh else None,
                        "link": state["link"] if fresh or state["link"] != "live" else "data paused",
-                       "server": state["server"], "rep": state.get("rep"), "party": state.get("party"), "update": state.get("update"), "whatsnew": state.get("whatsnew"), "ct": contracts.brief(), "team": share.view(), "version": VERSION, "build": ui_build(), "previous": previous_version(), "live": updater.live, "ahead": updater.ahead, "layout": layout, "layoutError": layout_cache["error"]}
+                       "server": state["server"], "rep": state.get("rep"), "party": state.get("party"), "update": state.get("update"), "whatsnew": state.get("whatsnew"), "ct": contracts.brief(), "team": share.view(), "version": VERSION, "build": ui_build(), "test": testmode.on(), "previous": previous_version(), "live": updater.live, "ahead": updater.ahead, "layout": layout, "layoutError": layout_cache["error"]}
             return self.send(200, out)
         self.send(404, {"error": "not found"})
 
@@ -795,10 +797,13 @@ class Handler(BaseHTTPRequestHandler):
         raw = self.rfile.read(min(size, 1000)) if size <= 1000 else b""
         if size > 1000:
             self.close_connection = True   # too big to be ours: don't try to reuse this connection
-        if not self.paired() or self.path not in ("/press", "/rep/read", "/rep/save", "/rep/manual", "/game/path", "/update/apply", "/update/rollback", "/update/check", "/whatsnew/dismiss", "/report/copy", "/report/send", "/bp/own", "/tel/pass", "/team/new", "/team/join", "/team/leave", "/team/set", "/tablet/setup", "/tablet/off", "/emotekeys/setup"):
+        if not self.paired() or self.path not in ("/press", "/rep/read", "/rep/save", "/rep/manual", "/game/path", "/update/apply", "/update/rollback", "/update/check", "/whatsnew/dismiss", "/report/copy", "/report/send", "/bp/own", "/tel/pass", "/team/new", "/team/join", "/team/leave", "/team/set", "/tablet/setup", "/tablet/off", "/emotekeys/setup", "/testlog"):
             return self.send(403, {"error": "forbidden"})
         try:
             body = json.loads(raw)
+            if self.path == "/testlog":   # the panel tells the recorder which mode it chose (only while test-mode.txt exists)
+                testmode.log("mode", mode=str(body.get("mode", ""))[:20])
+                return self.send(200, {"ok": True})
             if self.path == "/emotekeys/setup":   # one button: a key for every emote, saved as a keybind file to load in the game
                 if not self.loopback():
                     return self.send(403, {"error": "press this on the PC"})
@@ -909,12 +914,15 @@ class Handler(BaseHTTPRequestHandler):
         button = next((b for b in all_buttons(load_layout()) if b.get("id", b["label"] + "|" + b["key"]) == wanted), None)
         if not button:
             return self.send(404, {"error": "unknown button"})
+        testmode.log("press", id=wanted, label=button["label"], key=button["key"], action=button.get("action"), say=button.get("say"), nokey=button.get("nokey", False))
         if not button["key"]:
             return self.send(200, {"ok": False, "note": "No keyboard key for this in your game settings (cleared, or on a mouse, joystick or gamepad). Set a keyboard key in Options > Keybindings."})
         if button.get("say"):   # an emote: open chat, type the slash command, send it
             ok, note = keys.say(button["key"], button["say"])
+            testmode.log("result", id=wanted, ok=ok, note=note)
             return self.send(200, {"ok": ok, "note": note})
         ok, note = keys.press(button["key"], button.get("hold", 60))
+        testmode.log("result", id=wanted, ok=ok, note=note)
         self.send(200, {"ok": ok, "note": note})
 
 
@@ -967,6 +975,25 @@ def watch_memory(limit_mb=700):
         n += 1
         if mb > limit_mb:
             restart_self("memory %.0f MB is over the %d MB limit" % (mb, limit_mb))
+
+
+_seat_seen = [None]
+
+
+def note_seat(frame):
+    """One line in the helper's trail each time the seat the game reports changes (role, seat name, which parts the data has),
+    so a test session in different seats leaves a record of what the game really says in each one."""
+    try:
+        a = (frame.get("actor") or {})
+        s = a.get("state") or {}
+        sig = (s.get("locomotion"), s.get("crew_role"), s.get("seat_name"), tuple(sorted(k for k in frame if k != "actor")))
+        if sig != _seat_seen[0]:
+            _seat_seen[0] = sig
+            testmode.log("seat", locomotion=s.get("locomotion"), role=s.get("crew_role"), seat=s.get("seat_name"), frame=frame)
+            dbg("seat: locomotion=%s role=%s seat=%s parts=%s" % (str(s.get("locomotion", "")).split("_STATE_")[-1],
+                str(s.get("crew_role", "")).split("_ROLE_")[-1], s.get("seat_name"), ",".join(sorted(k for k in frame if k != "actor"))))
+    except Exception:
+        pass
 
 
 def emote_sync_loop():

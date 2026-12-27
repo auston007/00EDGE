@@ -748,7 +748,7 @@ function housekeeping(){
   if(now-heapAt>600000){heapAt=now;fetch(BRIDGE+"/ui/hash?heap="+Math.round(mem)).catch(()=>{})}
   if(mem>200||now-born>6*3600*1000)location.reload();
 }
-let fails=0,offlineShown=false;
+let fails=0,offlineShown=false,lastMode=null;
 function showOffline(){   // the helper has not answered for a few seconds: say what to do
   if(offlineShown)return;offlineShown=true;drawn="";
   const g=$("groups"),b=el("div",null,"box group");b.style.flex="1";
@@ -767,7 +767,7 @@ async function poll(){
     if(r.status===403){clearTimeout(stop);wait("PAIR ME","Type the pairing code from the PC window into this widget's settings");next=2000}
     else{const t=await r.text();clearTimeout(stop);
       fails=0;if(offlineShown){location.reload();return}   // the helper is back: start the page fresh
-      if(t!==lastText||Date.now()-renderedAt>5000){lastText=t;renderedAt=Date.now();data=JSON.parse(t);if(data.build){if(myBuild&&myBuild!==data.build){location.reload();return}myBuild=data.build}render()}}
+      if(t!==lastText||Date.now()-renderedAt>5000){lastText=t;renderedAt=Date.now();data=JSON.parse(t);if(data.test){const mm=lockMode||detect(data.frame)||"none";if(mm!==lastMode){lastMode=mm;fetch(BRIDGE+"/testlog",{method:"POST",headers:{"X-00Edge-Key":code(),"Content-Type":"application/json"},body:JSON.stringify({mode:mm})}).catch(()=>{})}}if(data.build){if(myBuild&&myBuild!==data.build){location.reload();return}myBuild=data.build}render()}}
   }catch(e){lastText="";wait("OFFLINE","Start Double-O Edge on the PC");if(++fails>=3)showOffline();next=2000}
   housekeeping();
   setTimeout(poll,next);
