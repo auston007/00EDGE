@@ -46,6 +46,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:.3vw .8vw;font-size:1.05vw}dt
 #alerts{display:flex;gap:.5vw;flex:1;justify-content:center;flex-wrap:wrap;align-self:center;padding:0 1vw}.alrt{background:#2d1517;border:1px solid #ff3b45;color:#ff8a90;border-radius:.4vw;padding:.15vw .7vw;font-size:1.1vw;font-weight:700;letter-spacing:.06em}.alrt.good{background:#16291f;border-color:#37c978;color:#7ff0ae}.alrt.warn{border-color:#e0a82e;background:#2b2412;color:#ffd166}.alrt.flash{animation:blink 1s steps(2,start) infinite}
 #msg{font-size:.9vw;color:#ffb347;min-height:1.2vw}
 #server,#ship,#death{font-size:.85vw;gap:.05vw .8vw}h2{margin-bottom:.25vw}.box{padding:.55vw .8vw}#modes{min-height:4.5vw}section:last-of-type{gap:.4vw}
+.scn{display:grid;grid-template-columns:repeat(7,1fr);gap:.4vw;margin:.4vw 0}.sct{border:1px solid #343945;border-radius:.4vw;padding:.4vw;background:#14171d;text-align:center;font-size:.9vw}.sct b{display:block;font-size:1.7vw}.sct small{font-size:.8vw;color:#9aa3b2}.sct.seen{border-color:#37c978}.sct.now{border-color:#ffb020;background:#1d2027}.scbig{min-height:5vw;font-size:1.8vw;margin:.5vw 0}.scp{font-size:.95vw;line-height:1.35;color:#c9ced8;margin:.3vw 0}.scw{font-size:.9vw;color:#ffcf6a;margin:.2vw 0}.scrows{flex:1;min-height:0;overflow:auto;touch-action:pan-y}.scrow{display:grid;grid-template-columns:9vw 1fr 2.6vw;gap:.4vw;align-items:center;border-bottom:1px solid #232830;padding:.15vw 0;font-size:.9vw}.scrow input,.scin{width:100%;box-sizing:border-box;background:#101319;color:#e6e9ef;border:1px solid #343945;border-radius:.3vw;font:inherit;font-size:.95vw;padding:.25vw .4vw;min-width:0}.scrow.bad input{border-color:#ff5a5a;background:#2a1517}.scrow.chk input{border-color:#ffb020}.scrow button{min-height:2vw;height:2vw;margin:0;padding:0;font-size:1vw}.schd{font-size:.85vw;letter-spacing:.12em;color:#9aa3b2;margin:.5vw 0 .1vw}.scsel{background:#101319;color:#e6e9ef;border:1px solid #343945;border-radius:.3vw;font-size:.95vw;padding:.25vw}
 </style><section>
   <div class="box"><h2>Pilot status</h2><div id="vitals"></div></div>
   <div id="fixed"></div>
@@ -498,6 +499,7 @@ function drawShip(f){
     ld.append(el("h2","Lights and doors"));dl(ld,[["Lights","lights"],["Doors","doors"],["VTOL","vtol"],["Transform","trans"]]);
     ld.append(el("h3","FLIGHT ASSISTS"));const ag=el("div",null,"pgrid");ag.style.gridTemplateColumns="repeat(2,minmax(0,1fr))";
     ASSIST.forEach(([n,k])=>{const p=el("div",n,"pill sm");ship.assist[k]=[p,n];ag.append(p)});ld.append(ag);
+    const sb=el("button","SCAN THIS SHIP");sb.style.cssText="min-height:3vw;font-size:1.1vw;margin-top:.6vw";sb.onclick=()=>{lockMode="scan";drawn="";render()};ld.append(sb);
     g.className="";g.replaceChildren(fl,pw,ld);
   }
   const vs=(f&&f.vehicle&&f.vehicle.state)||null,fl=(vs&&vs.flight)||{},st=fl.state||{},ins=fl.instruments||{},pw=vs&&vs.power,an=vs&&vs.annunciators,dr=vs&&vs.doors,R=ship.rows;
@@ -537,6 +539,76 @@ async function copyReport(){
   else if(j.tablet&&j.url){try{window.open(j.url,"_blank");reportMsg="Form opened. Add what happened, then Submit."}catch(e){reportMsg="Could not open the form here."}}
   else reportMsg=j.error||"Could not open the form. Use the Send feedback shortcut instead.";
   delete $("groups").dataset.report;if(lockMode==="report")drawReport();
+}
+
+// ---- ship loadout scanner: SCAN THIS SHIP on the SHIP screen -> live counters -> review -> ship-scan.json for Quartermaster
+let scanSt=null,scanTimer=null,scanBusy=false;
+async function scanGet(){try{return await(await fetch(BRIDGE+"/scan/state",{headers:{"X-00Edge-Key":code()}})).json()}catch(e){return null}}
+async function scanDo(path,body){scanBusy=true;const j=await repCall(path,body||{});scanBusy=false;if(j&&j.phase){scanSt=j;paintScan(true)}else if(j&&j.error){scanSt=Object.assign({},scanSt||{},{message:j.error});paintScan(true)}return j}
+function drawScan(){
+  const g=$("groups");
+  if(!g.dataset.scan){g.dataset.scan="1";g.className="one";g.replaceChildren(el("div",null,"box group"));scanSt=null}
+  if(!scanTimer){scanTimer=setInterval(async()=>{
+    if(lockMode!=="scan"){clearInterval(scanTimer);scanTimer=null;return}
+    if(scanBusy)return;const j=await scanGet();if(!j)return;
+    const was=scanSt&&scanSt.phase;scanSt=j;
+    if(j.phase==="review"||j.phase==="saved"){if(was!==j.phase)paintScan(true)}else paintScan(false)},1000);
+    scanGet().then(j=>{if(j){scanSt=j;paintScan(true)}})}
+  if(scanSt)paintScan(false);
+}
+function paintScan(force){
+  const g=$("groups");if(lockMode!=="scan"||!g.dataset.scan)return;
+  const box=g.firstChild,st=scanSt||{phase:"idle"},sig=st.phase+JSON.stringify(st.counts||{})+(st.tabNow||"")+(st.message||"")+(st.ship||"")+(st.lastRead==null?"":Math.floor(st.lastRead/3));
+  if(!force&&box.dataset.sig===sig)return;box.dataset.sig=sig;
+  const back=el("button","◀ SHIP");back.className="rwback";back.onclick=()=>{lockMode="ship";drawn="";render()};
+  const kids=[back];
+  const btn=(t,f,st2)=>{const b=el("button",t,"rptbtn scbig");if(st2)b.style.cssText+=st2;b.onclick=f;return b};
+  if(st.phase==="idle"||!st.phase){
+    kids.push(el("h2","Scan this ship"),el("p","Reads the loadout screen in the game and saves what the ship has (parts and liveries) for Quartermaster. The game must be in Borderless or Windowed mode. It only looks at the picture on your screen.","scp"),
+      el("p","1) In the game open mobiGlas, pick your ship, choose Customize your ship loadout. 2) Press the button below. 3) Click each tab (start at Liveries, then Systems...) and scroll each list to the very top first, then down to the end. 4) Press DONE and check the result.","scp"),
+      btn("SCAN THIS SHIP",()=>scanDo("/scan/start")),el("p",st.message||"","scw"))
+  }else if(st.phase==="installing"){
+    kids.push(el("h2","Getting ready"),el("p",st.message||"Installing the text reader...","scp"),el("p","This happens once. Keep this open.","scp"),btn("CANCEL",()=>scanDo("/scan/cancel")))
+  }else if(st.phase==="scanning"){
+    const tiles=el("div",null,"scn");
+    (st.tabs||[]).forEach(t=>{const n=(st.counts||{})[t]||0,seen=(st.seenTabs||[]).includes(t)||n>0,d=el("div",null,"sct"+(seen?" seen":"")+(st.tabNow===t?" now":""));d.append(el("small",t),el("b",String(n)),el("small",seen?(n?"rows":"seen"):"not yet"));tiles.append(d)});
+    kids.push(el("h2","Scanning: click through the tabs and scroll each list"),tiles,
+      el("p","Ship: "+(st.ship||"not read yet")+(st.tabNow?"   ·   tab now: "+st.tabNow:"")+(st.lastRead!=null?"   ·   last read "+st.lastRead+"s ago":""),"scp"),
+      el("p",st.message||(st.frames?"":"Waiting for the loadout screen..."),"scw"),
+      el("p","Scroll every list to the very top first, then down to the end. A tab that shows 0 has not been read yet.","scp"));
+    const row=el("div");row.style.cssText="display:flex;gap:.6vw";const d=btn("DONE",()=>scanDo("/scan/done")),c=btn("CANCEL",()=>scanDo("/scan/cancel"));c.style.flex=".4";d.style.flex="1";row.append(d,c);kids.push(row)
+  }else if(st.phase==="error"){
+    kids.push(el("h2","Could not scan"),el("p",st.message||"Something went wrong.","scw"),btn("TRY AGAIN",()=>scanDo("/scan/start")),btn("CLOSE",()=>scanDo("/scan/cancel")))
+  }else if(st.phase==="saved"){
+    kids.push(el("h2","Saved"),el("p","Saved to "+(st.saved||st.path)+". In Quartermaster use the menu: Import ship scan, pick that file, choose the ship, check the preview, press Apply.","scp"),btn("SCAN ANOTHER SHIP",()=>scanDo("/scan/start")),btn("DONE",()=>{lockMode="ship";drawn="";render()}))
+  }else if(st.phase==="review"&&st.review){
+    const R=st.review,S=R.ship,rows=el("div",null,"scrows");
+    const top=el("div");top.style.cssText="display:flex;gap:.5vw;align-items:center;flex-wrap:wrap;margin:.2vw 0 .3vw";
+    const nm=el("input");nm.className="scin";nm.value=S.shipName;nm.style.cssText="flex:1;min-width:14vw;font-size:1.1vw";nm.onchange=()=>scanDo("/scan/fix",{kind:"ship",name:nm.value});
+    top.append(el("span","Ship"),nm);
+    if(R.fleet&&R.fleet.length){const sel=el("select");sel.className="scsel";[["","(which of my ships?)"],...R.fleet.map((f,i)=>[String(i),f.type+(f.nick?" · "+f.nick:"")])].forEach(([v,t])=>{const o=el("option",t);o.value=v;sel.append(o)});
+      const cur=R.fleet.findIndex(f=>(f.nick||"")===(S.nickname||""));sel.value=R.fleet.length===1?"0":(S.nickname!=null&&cur>=0?String(cur):"");
+      if(R.fleet.length===1&&S.nickname==null&&R.fleet[0].nick)setTimeout(()=>scanDo("/scan/fix",{kind:"ship",name:nm.value,nickname:R.fleet[0].nick}),0);
+      sel.onchange=()=>{const f=R.fleet[+sel.value];scanDo("/scan/fix",{kind:"ship",name:nm.value,nickname:f?f.nick:""})};top.append(el("span","Fleet ship"),sel)}
+    const sizes={};S.parts.forEach((p,i)=>{const k=p.size==null?"Size unknown":"Size "+p.size;(sizes[k]=sizes[k]||[]).push([p,i])});
+    const mk=(list,i,p,cls)=>{const r=el("div",null,"scrow"+cls),inp=el("input");inp.value=p.raw;inp.onchange=()=>scanDo("/scan/fix",{kind:"row",ref:{list:list,i:i},raw:inp.value});
+      const x=el("button","✕");x.onclick=()=>scanDo("/scan/fix",{kind:"drop",ref:{list:list,i:i}});r.append(el("span",(p.tab||"")+": "+(p.slot||"?")),inp,x);return r};
+    if(S.unparsed.length){rows.append(el("div","COULD NOT READ - fix the text, the app remembers it","schd"));S.unparsed.forEach((p,i)=>rows.append(mk("unparsed",i,p," bad")))}
+    Object.keys(sizes).sort().reverse().forEach(k=>{rows.append(el("div",k.toUpperCase(),"schd"));sizes[k].forEach(([p,i])=>rows.append(mk("parts",i,p,p._check?" chk":"")))});
+    if(S.livery&&S.livery.owned.length){rows.append(el("div","LIVERIES - on the ship: "+(S.livery.equipped||"none"),"schd"));S.livery.owned.forEach(o=>{const r=el("div",null,"scrow");r.append(el("span",o.equipped?"equipped":""),el("span",o.name+"  ·  available "+o.available+" · in use "+o.inUse),el("span"));rows.append(r)})}
+    const warn=[...(R.warnings||[]).map(w=>el("div",w,"scw")),...(S.tabsMissing.length?[el("div","Not scanned: "+S.tabsMissing.join(", "),"scw")]:[])];warn.forEach(w=>w.style.fontSize=".78vw");
+    const bar=el("div");bar.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:.4vw;margin-top:auto";
+    const sv=btn("SAVE TO QUARTERMASTER",()=>scanDo("/scan/save")),again=btn("SCAN AGAIN",async()=>{await scanDo("/scan/cancel");scanDo("/scan/start")}),cn=btn("CANCEL",()=>scanDo("/scan/cancel"));
+    [sv,again,cn].forEach(b=>{b.style.minHeight="2.4vw";b.style.fontSize=".95vw";b.style.margin="0";b.style.padding="0 .3vw"});sv.style.gridColumn="1 / 3";bar.append(sv,again,cn);
+    top.style.flexDirection="column";top.style.alignItems="stretch";nm.style.minWidth="0";nm.style.flex="none";
+    const left=el("div",null,"box group"),right=el("div",null,"box group");left.style.flex=".75";right.style.flex="1.6";left.style.overflow="auto";
+    left.append(el("h2","Check the result"),el("p",S.parts.length+" parts"+(S.unparsed.length?", "+S.unparsed.length+" unreadable":"")+(S.livery.owned.length?", "+S.livery.owned.length+" liveries":""),"scp"),top,...warn,el("p",st.message||"","scw"),bar);
+    right.append(rows);
+    const wrap=el("div");wrap.style.cssText="display:flex;gap:.7vw;flex:1;min-height:0;margin:-.8vw";wrap.append(left,right);
+    kids.length=0;kids.push(wrap);box.style.cssText="padding:.8vw;background:none;border:none"
+  }
+  if(st.phase!=="review")box.style.cssText="";
+  box.replaceChildren(...kids)
 }
 function drawReport(){
   const g=$("groups");
@@ -611,7 +683,7 @@ function drawButtons(mode){
   if(mode!=="rep")reading=null;
   if(popup&&popMode!==(lockMode||"auto")+""&&(lockMode||"auto")!==popMode)popup=null;
   const L=data.layout,sig=mode+JSON.stringify(L)+(popup?popup.title:"");
-  if(sig===drawn)return;drawn=sig;stateBtns=[];countBtns=[];delete $("groups").dataset.rep;delete $("groups").dataset.recap;delete $("groups").dataset.rephist;delete $("groups").dataset.bp;delete $("groups").dataset.lists;delete $("groups").dataset.party;delete $("groups").dataset.teamL;delete $("groups").dataset.teamR;delete $("groups").dataset.ship;delete $("groups").dataset.report;delete $("groups").dataset.rewards;delete $("groups").dataset.weapons;delete $("groups").dataset.contracts;
+  if(sig===drawn)return;drawn=sig;stateBtns=[];countBtns=[];delete $("groups").dataset.rep;delete $("groups").dataset.recap;delete $("groups").dataset.rephist;delete $("groups").dataset.bp;delete $("groups").dataset.lists;delete $("groups").dataset.party;delete $("groups").dataset.teamL;delete $("groups").dataset.teamR;delete $("groups").dataset.ship;delete $("groups").dataset.scan;delete $("groups").dataset.report;delete $("groups").dataset.rewards;delete $("groups").dataset.weapons;delete $("groups").dataset.contracts;
   $("fixed").replaceChildren(...L.fixed.map(key));
   const m=L.modes[mode],groups=m?m.groups:[];
   if(popup){const box=el("div",null,"box group"),grid=el("div",null,"grid"),close=el("button","◀ CLOSE");close.style.cssText="min-height:4vw;font-size:1.4vw;margin-top:.6vw";close.onclick=()=>{popup=null;popNote="";drawn="";render()};
@@ -640,6 +712,7 @@ function render(){
   if(mode==="contracts")drawContracts();
   if(mode==="weapons")drawWeapons(f);
   if(mode==="ship")drawShip(f);
+  if(mode==="scan")drawScan();
   if(mode==="report")drawReport();
   if(mode==="rep"){if(reading){if(!$("groups").querySelector(".reppick"))reading.manual?manualPanel():repPanel()}else drawRep()}
   const vitals=[["Health","health"],["Food","hunger"],["Water","thirst"],["Oxygen","oxygen"]].map(([n,k])=>{
@@ -650,7 +723,7 @@ function render(){
     t.append(el("span",n),el("b",p==null?"—":p+"%"));i.style.width=(p||0)+"%";bar.append(i);d.append(t,bar);return d}))}
   const vs=(f&&f.vehicle&&f.vehicle.state)||{},fl=vs.flight||{},st=fl.state||{},ins=fl.instruments||{};
   const m=data.layout.modes[mode];
-  let title=m?m.title:mode==="team"?"TEAM":mode==="rep"?"REPUTATION":mode==="lists"?"QUARTERMASTER":mode==="rewards"?"REWARDS":mode==="blueprints"?"BLUEPRINTS":mode==="recap"?"RECAP":mode==="rephist"?"REP HISTORY":mode==="contracts"?"CONTRACTS":mode==="weapons"?"WEAPONS":mode==="ship"?"SHIP SYSTEMS":mode==="report"?"REPORT AN ISSUE":mode==="party"?"PARTY (BETA)":mode;
+  let title=m?m.title:mode==="team"?"TEAM":mode==="rep"?"REPUTATION":mode==="lists"?"QUARTERMASTER":mode==="rewards"?"REWARDS":mode==="blueprints"?"BLUEPRINTS":mode==="recap"?"RECAP":mode==="rephist"?"REP HISTORY":mode==="contracts"?"CONTRACTS":mode==="weapons"?"WEAPONS":mode==="ship"?"SHIP SYSTEMS":mode==="scan"?"SCAN THIS SHIP":mode==="report"?"REPORT AN ISSUE":mode==="party"?"PARTY (BETA)":mode;
   if(mode==="pilot"&&!lockMode&&st.is_landed)title="PILOT SEAT · LANDED";
   $("mode").textContent=f||lockMode?title:"WAITING";
   $("sub").textContent=(lockMode?"LOCKED · ":"AUTO · ")+data.link+(data.version?" · v"+data.version+(data.live?(data.ahead?" · AHEAD OF LIVE (unpushed changes)":data.live===data.version?" (latest)":" · LATEST v"+data.live):""):"");

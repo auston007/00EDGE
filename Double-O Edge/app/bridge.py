@@ -18,6 +18,7 @@ import party
 import rep
 import bp
 import share
+import shipscan
 import rewards
 import updater
 
@@ -514,6 +515,43 @@ def fleet_data():
 
 
 
+def fleet_ships():
+    """[(type, nickname)] from Quartermaster's fleet, for matching a scanned ship to one of the player's."""
+    try:
+        out = []
+        for sheet in fleet_data().get("data", {}).get("sheets", []):
+            for it in sheet.get("items", []):
+                if isinstance(it.get("ship"), dict) and it["ship"].get("type"):
+                    out.append((str(it["ship"]["type"]), str(it["ship"].get("nick") or "")))
+        return out
+    except Exception:
+        return []
+
+
+def scan_out_path():
+    """ship-scan.json goes next to edge-data.js (the Quartermaster folder), or beside the launcher when there is none."""
+    try:
+        if FLEET_FILE.exists():
+            return pathlib.Path(FLEET_FILE.read_text(encoding="utf-8-sig").strip()).with_name("ship-scan.json")
+    except OSError:
+        pass
+    qm = ROOT.parent / "Quartermaster"
+    return (qm if qm.is_dir() else ROOT.parent) / "ship-scan.json"
+
+
+scanner = shipscan.Scanner(scan_out_path(), ROOT.parent / "ship-scan-fixes.json", ROOT / ".tmp" / "scan-debug", log=dbg,
+                           fleet_types=lambda: sorted({t for t, _ in fleet_ships()}))
+
+
+def scan_state():
+    st = scanner.state()
+    st["path"] = str(scan_out_path())
+    if st.get("review"):
+        want = shipscan.letters(st["review"].get("fleetType") or "")
+        st["review"]["fleet"] = [{"type": t, "nick": n} for t, n in fleet_ships() if want and shipscan.letters(t) == want]
+    return st
+
+
 # ---------- "Report a problem": a plain-text summary the player can paste into a bug report ----------
 def report_text():
     """Version, link status and recent errors, with names, addresses and the pairing code removed."""
@@ -747,6 +785,10 @@ class Handler(BaseHTTPRequestHandler):
             if not self.paired():
                 return self.send(403, {"error": "forbidden"})
             return self.send(200, rewards.summary())
+        if self.path == "/scan/state":   # the ship scanner: counters while scanning, the result while reviewing
+            if not self.paired():
+                return self.send(403, {"error": "forbidden"})
+            return self.send(200, scan_state())
         if self.path == "/fleet":   # Quartermaster's fleet and lists, for the Lists screen
             if not self.paired():
                 return self.send(403, {"error": "forbidden"})
@@ -797,13 +839,29 @@ class Handler(BaseHTTPRequestHandler):
         raw = self.rfile.read(min(size, 1000)) if size <= 1000 else b""
         if size > 1000:
             self.close_connection = True   # too big to be ours: don't try to reuse this connection
-        if not self.paired() or self.path not in ("/press", "/rep/read", "/rep/save", "/rep/manual", "/game/path", "/update/apply", "/update/rollback", "/update/check", "/whatsnew/dismiss", "/report/copy", "/report/send", "/bp/own", "/tel/pass", "/team/new", "/team/join", "/team/leave", "/team/set", "/tablet/setup", "/tablet/off", "/emotekeys/setup", "/testlog"):
+        if not self.paired() or self.path not in ("/press", "/rep/read", "/rep/save", "/rep/manual", "/game/path", "/update/apply", "/update/rollback", "/update/check", "/whatsnew/dismiss", "/report/copy", "/report/send", "/bp/own", "/tel/pass", "/team/new", "/team/join", "/team/leave", "/team/set", "/tablet/setup", "/tablet/off", "/emotekeys/setup", "/testlog", "/scan/start", "/scan/done", "/scan/cancel", "/scan/fix", "/scan/save"):
             return self.send(403, {"error": "forbidden"})
         try:
             body = json.loads(raw)
             if self.path == "/testlog":   # the panel tells the recorder which mode it chose (only while test-mode.txt exists)
                 testmode.log("mode", mode=str(body.get("mode", ""))[:20])
                 return self.send(200, {"ok": True})
+            if self.path.startswith("/scan/"):   # ship scanner controls
+                if self.path == "/scan/start":
+                    scanner.out_path = scan_out_path()
+                    scanner.start()
+                elif self.path == "/scan/done":
+                    scanner.done()
+                elif self.path == "/scan/cancel":
+                    scanner.cancel()
+                elif self.path == "/scan/fix":
+                    scanner.fix(str(body.get("kind", "")), body.get("ref") or {}, raw=body.get("raw"), name=body.get("name"), nickname=body.get("nickname"))
+                elif self.path == "/scan/save":
+                    res = scanner.save()
+                    dbg("scan save: %s" % res)
+                    if "error" in res:
+                        return self.send(200, res)
+                return self.send(200, scan_state())
             if self.path == "/emotekeys/setup":   # one button: a key for every emote, saved as a keybind file to load in the game
                 if not self.loopback():
                     return self.send(403, {"error": "press this on the PC"})

@@ -1,3 +1,2 @@
-Recorder for test sessions (off unless test-mode.txt exists)
-Clearer note when a button has no keyboard key
-Helper logs the seat the game reports
+New: SCAN THIS SHIP on the SHIP screen reads your ship loadout (parts and liveries) for Quartermaster
+Text reader installs itself the first time you use it
