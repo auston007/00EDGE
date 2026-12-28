@@ -1,8 +1,8 @@
 {
-  "version": "1.6.14",
-  "notes": "New: SCAN THIS SHIP on the SHIP screen reads your ship loadout (parts and liveries) for Quartermaster | Text reader installs itself the first time you use it",
-  "zip": "Double-O-Edge-patch-1.6.14.zip",
-  "sha256": "881abc6e27b953e05d6eb1ac2048d4c9ba48db5c57a49a23564844cf5bace5ca",
+  "version": "1.6.15",
+  "notes": "Takes the new scan button back out until it has been tested in the game. Nothing else changes.",
+  "zip": "Double-O-Edge-patch-1.6.15.zip",
+  "sha256": "a76ae970f81ed6a6429546bcf4fefea20b48a2f3abc1adf57921b699cc6172bd",
   "layout": true,
   "layout_since": "1.6.12",
   "min_version": "1.5.0"

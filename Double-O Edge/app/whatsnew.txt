@@ -1,2 +1,1 @@
-New: SCAN THIS SHIP on the SHIP screen reads your ship loadout (parts and liveries) for Quartermaster
-Text reader installs itself the first time you use it
+Takes the new scan button back out until it has been tested in the game. Nothing else changes.
